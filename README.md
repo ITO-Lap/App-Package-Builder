@@ -5,6 +5,9 @@ Homebrew cask or formula into a signed, notarizable `.pkg` installer for
 enterprise deployment via Endpoint Central, plus the detection/uninstall
 scripts and audit artifacts that deployment requires.
 
+
+![App Package Builder – Create macOS Package](docs/images/app-package-builder.png)
+
 ## Run
 
 ```bash
