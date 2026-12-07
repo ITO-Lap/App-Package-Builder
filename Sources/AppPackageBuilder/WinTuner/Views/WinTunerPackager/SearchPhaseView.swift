@@ -6,12 +6,20 @@ import SwiftUI
 /// discovery provider is enabled in Settings.
 struct SearchPhaseView: View {
     @ObservedObject var searchViewModel: WinGetLocalSearchViewModel
+    @ObservedObject var packageViewModel: WinTunerConfigurationViewModel
     let settings: SettingsStore
     let onSelect: (WinGetManifestPackage) -> Void
 
     @FocusState private var isSearchFieldFocused: Bool
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            searchCard
+            QuickPackageCard(viewModel: packageViewModel)
+        }
+    }
+
+    private var searchCard: some View {
         SectionCard(title: "Search WinGet Packages") {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)

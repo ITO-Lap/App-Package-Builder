@@ -46,12 +46,30 @@ final class WinTunerCommandRunner: WinTunerCommandRunning {
     /// reports a version fallback. Injectable so tests never hit the network.
     private let latestManifestProvider: @Sendable (String, WinGetArchitecture, WinGetInstallerType?) async throws -> WinGetInstallerManifest
 
-    static let plainTextEnvironment: [String: String] = {
-        var env = ProcessInfo.processInfo.environment
-        env["NO_COLOR"] = "1"
-        env["TERM"] = "dumb"
-        return env
+    /// `<App>.app/Contents/Resources/runtime`, present only in builds made
+    /// with `BUNDLE_RUNTIME=1` (portable PowerShell + WinTuner). `nil` means
+    /// "use whatever is installed on this Mac", exactly as before.
+    static let bundledRuntimeDirectory: URL? = {
+        guard let url = Bundle.main.resourceURL?.appendingPathComponent("runtime", isDirectory: true),
+              FileManager.default.fileExists(atPath: url.appendingPathComponent("Modules").path) else { return nil }
+        return url
     }()
+
+    /// Environment for the bridge script: inherits the process environment and
+    /// adds `BPB_RUNTIME_DIR` when a bundled runtime exists. Returns `nil`
+    /// (inherit unchanged) when there is nothing to add.
+    static func environment(runtimeDirectory: URL? = bundledRuntimeDirectory, plainText: Bool = false) -> [String: String]? {
+        guard runtimeDirectory != nil || plainText else { return nil }
+        var env = ProcessInfo.processInfo.environment
+        if plainText {
+            env["NO_COLOR"] = "1"
+            env["TERM"] = "dumb"
+        }
+        if let runtimeDirectory { env["BPB_RUNTIME_DIR"] = runtimeDirectory.path }
+        return env
+    }
+
+    static let plainTextEnvironment: [String: String] = environment(plainText: true) ?? [:]
 
     init(
         processRunner: ProcessRunning = ProcessRunner(),
@@ -102,7 +120,7 @@ final class WinTunerCommandRunner: WinTunerCommandRunning {
             "/bin/bash",
             arguments: [scriptPath, "check", "--json"],
             currentDirectory: nil,
-            environment: nil,
+            environment: Self.environment(),
             onOutputLine: nil
         )
 
@@ -134,7 +152,7 @@ final class WinTunerCommandRunner: WinTunerCommandRunning {
             "/bin/bash",
             arguments: [scriptPath, "install", "--yes"],
             currentDirectory: nil,
-            environment: nil,
+            environment: Self.environment(),
             onOutputLine: Self.plain(log)
         )
         guard output.exitCode == 0 else {
@@ -149,7 +167,7 @@ final class WinTunerCommandRunner: WinTunerCommandRunning {
             "/bin/bash",
             arguments: [scriptPath, "update", "--yes"],
             currentDirectory: nil,
-            environment: nil,
+            environment: Self.environment(),
             onOutputLine: Self.plain(log)
         )
         guard output.exitCode == 0 else {
@@ -171,7 +189,7 @@ final class WinTunerCommandRunner: WinTunerCommandRunning {
             "/bin/bash",
             arguments: [scriptPath, "test", "--output", outputDirectory, "--yes"],
             currentDirectory: nil,
-            environment: nil,
+            environment: Self.environment(),
             onOutputLine: Self.plain(log)
         )
 

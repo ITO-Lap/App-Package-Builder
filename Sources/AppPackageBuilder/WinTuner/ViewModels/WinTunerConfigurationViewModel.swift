@@ -34,6 +34,10 @@ final class WinTunerConfigurationViewModel: ObservableObject {
     @Published var resolveManifestError: String?
     @Published var installerBytes: Int64?
     @Published var acknowledgedUnverifiedCommand = false
+    /// Quick-package (pasted winget command) state, shown on the Search screen.
+    @Published var quickCommand: String = ""
+    @Published var quickError: String?
+    @Published var quickStage: String?
 
     private let manifestService: WinGetManifestService
     private let commandRunner: WinTunerCommandRunning
@@ -206,6 +210,142 @@ final class WinTunerConfigurationViewModel: ObservableObject {
         }
     }
 
+    /// One-shot "pull → download → package" for a pasted winget command.
+    /// Runs entirely from an explicit button press on the Search screen,
+    /// streams every stage into `liveLogLines` (the on-screen terminal), and
+    /// writes to the default output directory. On success it jumps to
+    /// Results; on failure it stays put with `quickError` set.
+    func beginQuickPackage() {
+        guard !isRunning else { return }
+        let parsed: ParsedWinGetCommand
+        do {
+            parsed = try WinGetCommandParser.parse(quickCommand)
+        } catch {
+            quickError = error.localizedDescription
+            return
+        }
+
+        quickError = nil
+        runError = nil
+        liveLogLines = ["$ \(quickCommand.trimmingCharacters(in: .whitespacesAndNewlines))"]
+        isCancelRequested = false
+        isRunning = true
+
+        packagingTask = Task { [weak self, manifestService, commandRunner] in
+            guard let self else { return }
+            func log(_ line: String) async {
+                await MainActor.run { self.liveLogLines.append(line) }
+            }
+            do {
+                var config = WinTunerPackageConfiguration.draft(packageId: parsed.packageId)
+                if let a = parsed.architecture { config.architecture = a }
+                if let s = parsed.scope { config.context = s }
+                if let l = parsed.locale { config.locale = l }
+                if let t = parsed.installerType {
+                    config.installerType = WinTunerInstallerTypeChoice.allCases.first { $0.explicitType == t } ?? .auto
+                }
+                if !parsed.ignoredFlags.isEmpty {
+                    await log("[info] Ignoring flags with no effect on packaging: \(parsed.ignoredFlags.joined(separator: " "))")
+                }
+
+                await MainActor.run { self.quickStage = "Resolving manifest" }
+                await log("[1/3] Resolving \(parsed.packageId) \(parsed.version.map { "v\($0)" } ?? "(latest)") from microsoft/winget-pkgs…")
+                let manifest = try await manifestService.fetchInstallerManifest(
+                    packageId: parsed.packageId,
+                    version: parsed.version,
+                    architecture: config.architecture,
+                    installerType: config.installerType.explicitType
+                )
+                try Task.checkCancellation()
+                config.version = manifest.version
+                // Honor what the package actually ships when the command didn't pin it.
+                if parsed.architecture == nil { config.architecture = manifest.architecture }
+                if parsed.scope == nil, let scope = manifest.scope { config.context = scope }
+                if manifest.rawInstallerType.map({ ["zip", "portable", "msstore", "pwa"].contains($0.lowercased()) }) == true {
+                    await log("[warn] Installer type \"\(manifest.rawInstallerType ?? "")\" is not a standard MSI/EXE/MSIX; packaging may need manual review.")
+                }
+                if let override = parsed.installerArguments {
+                    config.silentInstallerArguments = override
+                } else if let profile = BootstrapperInstallerProfile.arguments(forPackageId: manifest.packageId) {
+                    config.silentInstallerArguments = profile
+                    await log("[warn] \(manifest.packageId) is a bootstrapper: the manifest's own silent switch (\(manifest.silentInstallSwitches ?? "none")) installs only the core editor.")
+                    await log("      Using: \(profile)")
+                    await log("      Workloads download from Microsoft at install time (needs internet on the target PC). Add --override \"--quiet --wait --norestart --add <workload-id>\" to choose your own.")
+                } else {
+                    config.silentInstallerArguments = manifest.silentInstallSwitches?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                }
+                try config.validateStrictFields()
+                await log("      → \(manifest.expectedOutputName ?? manifest.packageId) \(manifest.version) [\(manifest.architecture.scriptValue), \(manifest.installerType.scriptValue)]")
+                await log("      → \(manifest.installerURL.absoluteString)")
+                if manifest.sha256?.isEmpty ?? true { await log("[warn] Manifest has no SHA-256; the installer cannot be hash-verified.") }
+
+                await MainActor.run {
+                    self.selectedPackage = WinGetManifestPackage(
+                        id: manifest.packageId,
+                        name: manifest.expectedOutputName ?? manifest.packageId,
+                        publisher: WinGetManifestPath.splitPublisherAndPackage(id: manifest.packageId).publisher,
+                        latestVersion: manifest.version,
+                        source: "winget"
+                    )
+                    self.resolvedManifest = manifest
+                    self.configuration = config
+                    self.quickStage = "Downloading & packaging"
+                }
+                await log("[2/3] Downloading installer and building package → \(config.outputDirectory)")
+
+                let packaged = try await commandRunner.package(
+                    configuration: config,
+                    manifest: manifest,
+                    log: { line in Task { @MainActor in self.liveLogLines.append(line) } },
+                    isCancelled: { [weak self] in self?.isCancelRequested ?? false }
+                )
+                // Offline kit for bootstrapper packages. Best-effort: a failure
+                // here must never fail an otherwise-successful package.
+                var kitURLs: [URL] = []
+                let installerName = manifest.installerURL.lastPathComponent
+                if let kit = OfflineKitGenerator.visualStudioKit(
+                    packageId: manifest.packageId,
+                    bootstrapperFileName: installerName,
+                    workloads: BootstrapperInstallerProfile.defaultVisualStudioWorkloads
+                ) {
+                    let dir = URL(fileURLWithPath: WinTunerOutputNaming.applicationOutputDirectory(
+                        baseDirectory: config.outputDirectory,
+                        applicationName: manifest.expectedOutputName,
+                        packageId: manifest.packageId
+                    ), isDirectory: true)
+                    do {
+                        kitURLs = try OfflineKitGenerator.write(kit, to: dir)
+                        await log("[kit] Offline deployment kit written to \(dir.appendingPathComponent("OfflineKit").path)")
+                    } catch {
+                        await log("[warn] Could not write the offline kit: \(error.localizedDescription)")
+                    }
+                }
+                var result = packaged
+                if !kitURLs.isEmpty {
+                    result = WinTunerPackageResult(
+                        manifestResolved: result.manifestResolved, installerDownloaded: result.installerDownloaded,
+                        sha256Verified: result.sha256Verified, scriptsGenerated: result.scriptsGenerated,
+                        intuneWinCreated: result.intuneWinCreated, stdout: result.stdout, stderr: result.stderr,
+                        exitCode: result.exitCode, outputFileURLs: result.outputFileURLs + kitURLs,
+                        startedAt: result.startedAt, finishedAt: result.finishedAt)
+                }
+                await log("[3/3] Done. \(result.outputFileURLs.count) output file(s).")
+                await MainActor.run {
+                    self.isRunning = false
+                    self.quickStage = nil
+                    self.packageResult = result
+                    self.phase = .results
+                }
+            } catch is CancellationError {
+                await log("[cancelled] Stopped by user.")
+                await MainActor.run { self.isRunning = false; self.quickStage = nil; self.quickError = "Cancelled." }
+            } catch {
+                await log("[error] \(error.localizedDescription)")
+                await MainActor.run { self.isRunning = false; self.quickStage = nil; self.quickError = error.localizedDescription }
+            }
+        }
+    }
+
     func cancelPackaging() {
         isCancelRequested = true
         packagingTask?.cancel()
@@ -268,6 +408,9 @@ final class WinTunerConfigurationViewModel: ObservableObject {
         packageResult = nil
         liveLogLines = []
         runError = nil
+        quickCommand = ""
+        quickError = nil
+        quickStage = nil
         isRunning = false
         loadVersionsError = nil
         resolveManifestError = nil

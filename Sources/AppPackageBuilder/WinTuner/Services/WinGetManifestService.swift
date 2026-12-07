@@ -63,7 +63,10 @@ final class WinGetManifestService {
         }
 
         let entries = try JSONDecoder().decode([GitHubContentsEntry].self, from: data)
-        return entries.filter { $0.type == "dir" }.map(\.name).sorted()
+        // Numeric-aware so "10.0" sorts after "9.0" ("latest" = last).
+        return entries.filter { $0.type == "dir" }.map(\.name).sorted {
+            $0.compare($1, options: .numeric) == .orderedAscending
+        }
     }
 
     /// Fetches and parses the installer manifest for `packageId` at
@@ -211,9 +214,16 @@ final class WinGetManifestService {
             return true
         }
 
-        let selected = installers.first(where: matches) ?? installers.first { installer in
-            (installer["Architecture"] as? String)?.lowercased() == preferredArchitecture.scriptValue.lowercased()
-        } ?? installers[0]
+        // Exact match first; otherwise fall back through the architectures a
+        // Windows x64 machine can run (neutral, x64, x86, arm64) rather than
+        // blindly taking the first entry.
+        func installer(forArchitecture arch: String) -> [String: Any]? {
+            installers.first { ($0["Architecture"] as? String)?.lowercased() == arch }
+        }
+        let selected = installers.first(where: matches)
+            ?? installer(forArchitecture: preferredArchitecture.scriptValue.lowercased())
+            ?? ["neutral", "x64", "x86", "arm64"].lazy.compactMap { installer(forArchitecture: $0) }.first
+            ?? installers[0]
 
         guard let installerURLString = selected["InstallerUrl"] as? String,
               let installerURL = URL(string: installerURLString),
@@ -270,7 +280,8 @@ final class WinGetManifestService {
             upgradeCode: upgradeCode,
             productCode: productCode,
             expectedOutputName: expectedOutputName,
-            locale: (root["InstallerLocale"] as? String) ?? (selected["InstallerLocale"] as? String)
+            locale: (root["InstallerLocale"] as? String) ?? (selected["InstallerLocale"] as? String),
+            rawInstallerType: installerTypeString.isEmpty ? nil : installerTypeString
         )
     }
 

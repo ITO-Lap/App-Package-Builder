@@ -106,6 +106,9 @@ struct WinGetInstallerManifest: Equatable {
     let productCode: String?
     let expectedOutputName: String?
     let locale: String?
+    /// The manifest's literal `InstallerType` (e.g. "zip", "inno"), before
+    /// it is folded into `WinGetInstallerType`.
+    var rawInstallerType: String? = nil
 
     /// Human-readable names of any optional field the Review screen should
     /// flag as missing/unresolved metadata.

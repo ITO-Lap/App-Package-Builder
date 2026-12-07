@@ -184,7 +184,7 @@ struct WinTunerPackagerRootView: View {
     private var phaseContent: some View {
         switch configurationViewModel.phase {
         case .search:
-            SearchPhaseView(searchViewModel: searchViewModel, settings: settings) { package in
+            SearchPhaseView(searchViewModel: searchViewModel, packageViewModel: configurationViewModel, settings: settings) { package in
                 configurationViewModel.selectPackage(package)
             }
         case .select:
