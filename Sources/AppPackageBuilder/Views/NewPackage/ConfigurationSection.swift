@@ -41,6 +41,11 @@ struct ConfigurationSection: View {
                             .textFieldStyle(.roundedBorder)
                         Button("Choose…") { chooseOutputDirectory() }
                     }
+                    Text("Resolves to: \((viewModel.configuration.outputDirectory as NSString).expandingTildeInPath)")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                 }
             }
 
@@ -65,7 +70,7 @@ struct ConfigurationSection: View {
         panel.allowsMultipleSelection = false
         panel.prompt = "Choose"
         if panel.runModal() == .OK, let url = panel.url {
-            viewModel.configuration.outputDirectory = url.path
+            viewModel.configuration.outputDirectory = (url.path as NSString).abbreviatingWithTildeInPath
         }
     }
 }

@@ -62,7 +62,7 @@ struct SettingsView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         if panel.runModal() == .OK, let url = panel.url {
-            settings.defaultOutputDirectory = url.path
+            settings.defaultOutputDirectory = (url.path as NSString).abbreviatingWithTildeInPath
         }
     }
 }
