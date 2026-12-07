@@ -41,10 +41,7 @@ final class OfficialManifestLookupProvider: WinGetDiscoveryProviding {
             throw WinGetDiscoveryError.other("Could not parse the manifest directory listing.")
         }
 
-        // Version folders sort lexicographically most of the time for
-        // WinGet's versioning scheme; this is a best-effort "latest" pick,
-        // not an authoritative semantic-version comparison.
-        let versionFolders = entries.filter { $0.type == "dir" }.map(\.name).sorted()
+        let versionFolders = entries.filter { $0.type == "dir" }.map(\.name).sorted(by: Self.versionLessThan)
         guard let latestVersion = versionFolders.last else { return [] }
 
         let (publisher, packageName) = WinGetManifestPath.splitPublisherAndPackage(id: trimmed)
@@ -58,13 +55,18 @@ final class OfficialManifestLookupProvider: WinGetDiscoveryProviding {
         return [package]
     }
 
+    private static func versionLessThan(_ lhs: String, _ rhs: String) -> Bool {
+        lhs.compare(rhs, options: [.numeric, .caseInsensitive]) == .orderedAscending
+    }
+
     private func fetch(_ request: URLRequest) async throws -> (Data, URLResponse) {
         do {
             return try await urlSession.data(for: request)
-        } catch let error as URLError {
-            throw WinGetDiscoveryError.offline
-        } catch {
-            throw WinGetDiscoveryError.other(error.localizedDescription)
+        } catch let fetchError {
+            if fetchError is URLError {
+                throw WinGetDiscoveryError.offline
+            }
+            throw WinGetDiscoveryError.other(fetchError.localizedDescription)
         }
     }
 }

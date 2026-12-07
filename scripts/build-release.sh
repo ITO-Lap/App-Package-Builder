@@ -154,6 +154,15 @@ if [[ -n "$RESOURCE_BUNDLE" ]]; then
     cp -R "$RESOURCE_BUNDLE" "$RESOURCES_PATH/"
 fi
 
+# Opt-in: bundle portable PowerShell + WinTuner so the WinGet Packager needs no
+# Homebrew/pwsh/internet at first launch. Off by default (existing builds unchanged).
+if [[ "${BUNDLE_RUNTIME:-0}" == "1" ]]; then
+    print "Bundling PowerShell + WinTuner runtime..."
+    "$ROOT_DIR/scripts/fetch-runtime.sh"
+    mkdir -p "$RESOURCES_PATH/runtime"
+    ditto "$ROOT_DIR/.runtime-cache" "$RESOURCES_PATH/runtime"
+fi
+
 KEYCHAIN_ARGS=()
 [[ -n "${SIGN_KEYCHAIN:-}" ]] && KEYCHAIN_ARGS=(--keychain "$SIGN_KEYCHAIN")
 

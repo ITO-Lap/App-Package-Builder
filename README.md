@@ -38,6 +38,21 @@ scripts/build-release.sh \
 	--notary-profile release
 ```
 
+To ship the WinGet Packager with its own runtime (portable PowerShell 7 + the
+WinTuner module, so users need no Homebrew, `pwsh` or first-launch download),
+build with `BUNDLE_RUNTIME=1`:
+
+```bash
+BUNDLE_RUNTIME=1 VERSION=1.3.0 scripts/package-distribution.sh
+```
+
+`scripts/fetch-runtime.sh` downloads pinned, SHA-256-verified versions (cached
+in `.runtime-cache/`). This adds roughly 360 MB to the app (about 250 MB in the
+`.dmg`). Without the flag the build is unchanged and uses the system `pwsh`.
+When distributing a Developer-ID-signed build, the bundled `pwsh` binaries must
+be signed and notarized with the app (.NET needs the JIT and
+unsigned-executable-memory entitlements).
+
 The app still requires macOS 14 or newer. Homebrew remains an optional
 external runtime requirement for the package search and installation workflow;
 the app's Requirements checks report when it is missing.

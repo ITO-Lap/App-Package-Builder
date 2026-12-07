@@ -160,8 +160,23 @@ find_brew() {
   fi
 }
 
+# Bundled runtime (set by the app via BPB_RUNTIME_DIR): portable PowerShell for
+# this CPU plus the WinTuner module. Preferred over anything on the system, so
+# no Homebrew/pwsh/internet is needed. Absent => fall back to system lookup.
+case "$(uname -m)" in
+  arm64) BUNDLED_PWSH_NAME="pwsh-osx-arm64" ;;
+  *)     BUNDLED_PWSH_NAME="pwsh-osx-x64" ;;
+esac
+USER_MODULES_DIR="$HOME/Library/Application Support/AppPackageBuilder/Modules"
+if [ -n "${BPB_RUNTIME_DIR:-}" ] && [ -d "$BPB_RUNTIME_DIR/Modules" ]; then
+  # User-updated modules win over the bundled copy; both are visible to pwsh.
+  export PSModulePath="$USER_MODULES_DIR:$BPB_RUNTIME_DIR/Modules${PSModulePath:+:$PSModulePath}"
+fi
+
 find_pwsh() {
-  if command -v pwsh >/dev/null 2>&1; then
+  if [ -n "${BPB_RUNTIME_DIR:-}" ] && [ -x "$BPB_RUNTIME_DIR/$BUNDLED_PWSH_NAME/pwsh" ]; then
+    printf '%s\n' "$BPB_RUNTIME_DIR/$BUNDLED_PWSH_NAME/pwsh"
+  elif command -v pwsh >/dev/null 2>&1; then
     command -v pwsh
   elif [ -x /opt/homebrew/bin/pwsh ]; then
     printf '%s\n' /opt/homebrew/bin/pwsh
@@ -229,10 +244,10 @@ check_environment() {
   if brew_bin="$(find_brew 2>/dev/null)"; then brew_ok=true; fi
   if pwsh_bin="$(find_pwsh 2>/dev/null)"; then
     pwsh_ok=true
-    pwsh_version="$($pwsh_bin -NoLogo -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion.ToString()' 2>/dev/null || true)"
+    pwsh_version="$("$pwsh_bin" -NoLogo -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion.ToString()' 2>/dev/null || true)"
     if has_wintuner "$pwsh_bin"; then
       wintuner_ok=true
-      wintuner_version="$($pwsh_bin -NoLogo -NoProfile -NonInteractive -Command '(Get-Module -ListAvailable WinTuner | Sort-Object Version -Descending | Select-Object -First 1).Version.ToString()' 2>/dev/null || true)"
+      wintuner_version="$("$pwsh_bin" -NoLogo -NoProfile -NonInteractive -Command '(Get-Module -ListAvailable WinTuner | Sort-Object Version -Descending | Select-Object -First 1).Version.ToString()' 2>/dev/null || true)"
     fi
   fi
 
@@ -263,11 +278,10 @@ install_dependencies() {
   require_macos
   confirm_mutation "Install missing packaging dependencies?"
 
-  brew_bin="$(find_brew 2>/dev/null || true)"
-  [ -n "$brew_bin" ] || fail "Homebrew is missing. Install it from https://brew.sh, then run this command again."
-
   pwsh_bin="$(find_pwsh 2>/dev/null || true)"
   if [ -z "$pwsh_bin" ]; then
+    brew_bin="$(find_brew 2>/dev/null || true)"
+    [ -n "$brew_bin" ] || fail "Homebrew is missing. Install it from https://brew.sh, then run this command again."
     log "[1/2] Installing PowerShell with Homebrew..."
     "$brew_bin" install powershell
     pwsh_bin="$(find_pwsh 2>/dev/null || true)"
@@ -295,8 +309,15 @@ update_wintuner() {
   pwsh_bin="$(find_pwsh 2>/dev/null || true)"
   [ -n "$pwsh_bin" ] || fail "PowerShell is missing. Run '$SCRIPT_NAME install --yes' first."
   has_wintuner "$pwsh_bin" || fail "WinTuner is missing. Run '$SCRIPT_NAME install --yes' first."
-  "$pwsh_bin" -NoLogo -NoProfile -NonInteractive -Command \
-    'Update-Module -Name WinTuner -Force -ErrorAction Stop'
+  if [ -n "${BPB_RUNTIME_DIR:-}" ] && [ -x "$BPB_RUNTIME_DIR/$BUNDLED_PWSH_NAME/pwsh" ]; then
+    # The bundled copy is read-only inside the app; save the newer one beside it.
+    mkdir -p "$USER_MODULES_DIR"
+    USER_MODULES_DIR="$USER_MODULES_DIR" "$pwsh_bin" -NoLogo -NoProfile -NonInteractive -Command \
+      'Save-Module -Name WinTuner -Path $env:USER_MODULES_DIR -Repository PSGallery -AcceptLicense -Force -ErrorAction Stop'
+  else
+    "$pwsh_bin" -NoLogo -NoProfile -NonInteractive -Command \
+      'Update-Module -Name WinTuner -Force -ErrorAction Stop'
+  fi
   log "WinTuner updated successfully."
 }
 
