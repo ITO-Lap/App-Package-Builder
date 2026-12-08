@@ -1,6 +1,6 @@
 #!/usr/bin/env swift
 // Usage: swift scripts/make-icon.swift <output.icns>
-// Draws a simple package-box app icon and converts it with iconutil.
+// Draws a package-box app icon with an \"A\" on its face and converts it with iconutil.
 import AppKit
 
 guard CommandLine.arguments.count == 2 else {
@@ -23,17 +23,17 @@ func render(_ px: Int) -> Data {
     let bg = NSBezierPath(roundedRect: rect, xRadius: s * 0.2, yRadius: s * 0.2)
     NSGradient(colors: [NSColor(red: 0.36, green: 0.30, blue: 0.95, alpha: 1),
                         NSColor(red: 0.13, green: 0.55, blue: 0.98, alpha: 1)])!.draw(in: bg, angle: -60)
-    if let symbol = NSImage(systemSymbolName: "shippingbox.fill", accessibilityDescription: nil)?
-        .withSymbolConfiguration(.init(pointSize: s * 0.5, weight: .semibold)) {
-        let tinted = NSImage(size: symbol.size, flipped: false) { r in
-            symbol.draw(in: r)
-            NSColor.white.set()
-            r.fill(using: .sourceAtop)
-            return true
-        }
-        let w = tinted.size.width, h = tinted.size.height
-        tinted.draw(in: NSRect(x: (s - w) / 2, y: (s - h) / 2, width: w, height: h))
-    }
+    // White box tile with a bold "A" knocked out of it.
+    let box = NSRect(x: s * 0.24, y: s * 0.24, width: s * 0.52, height: s * 0.52)
+    NSColor.white.setFill()
+    NSBezierPath(roundedRect: box, xRadius: s * 0.09, yRadius: s * 0.09).fill()
+    let attrs: [NSAttributedString.Key: Any] = [
+        .font: NSFont.systemFont(ofSize: s * 0.40, weight: .heavy),
+        .foregroundColor: NSColor(red: 0.25, green: 0.40, blue: 0.97, alpha: 1),
+    ]
+    let letter = NSAttributedString(string: "A", attributes: attrs)
+    let ls = letter.size()
+    letter.draw(at: NSPoint(x: (s - ls.width) / 2, y: (s - ls.height) / 2))
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])!
 }

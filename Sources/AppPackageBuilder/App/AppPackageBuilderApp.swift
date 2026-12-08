@@ -7,7 +7,27 @@ import AppKit
 /// come up with an activation policy that never becomes the key window no
 /// matter what a run loop does later — `applicationDidFinishLaunching` is the
 /// earliest point `NSApp` is guaranteed fully set up to force the correct policy.
+/// Names of jobs currently running, kept by RootView so quitting can warn first.
+@MainActor
+enum ActiveJobs {
+    static var names: [String] = []
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// Quitting (including the red window button) while a package build runs
+    /// would silently kill it, so ask first.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let running = MainActor.assumeIsolated { ActiveJobs.names }
+        guard !running.isEmpty else { return .terminateNow }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "A packaging job is still running"
+        alert.informativeText = "Quitting now will stop: \(running.joined(separator: ", ")). The partially built package will be incomplete."
+        alert.addButton(withTitle: "Keep Running")
+        alert.addButton(withTitle: "Quit and Stop")
+        return alert.runModal() == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         var problems: [String] = []
         if let bootstrapError = AppEnvironment.bootstrap() { problems.append(bootstrapError) }

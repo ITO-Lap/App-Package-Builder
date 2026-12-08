@@ -6,6 +6,19 @@ struct RootView: View {
     @State private var showingAgentConnection = false
     // Held here so the Intune sign-in survives sidebar navigation.
     @StateObject private var intuneViewModel = IntuneViewModel()
+    // Same for every module that runs a long job: state lives here, not in the
+    // screen, so switching sidebar items never orphans a running build.
+    @StateObject private var winTunerViewModel = WinTunerConfigurationViewModel()
+    @StateObject private var localInstallerViewModel = LocalInstallerViewModel()
+    @StateObject private var newPackageViewModel = NewPackageViewModel(settings: SettingsStore())
+    @StateObject private var windowsSearch: UnifiedWinGetCatalogViewModel
+    @StateObject private var windowsService: WindowsAutoPackageService
+
+    init() {
+        let client = WindowsAgentConnectionStore().makeClient()
+        _windowsSearch = StateObject(wrappedValue: UnifiedWinGetCatalogViewModel(client: client, additionalProviders: [WingetRunDiscoveryProvider(), WinstallDiscoveryProvider()]))
+        _windowsService = StateObject(wrappedValue: WindowsAutoPackageService(client: client))
+    }
 
     var body: some View {
         NavigationSplitView {
@@ -31,10 +44,20 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: .showAgentConnection)) { _ in
             showingAgentConnection = true
         }
+        .onChange(of: runningJobs) { _, names in ActiveJobs.names = names }
         .sheet(isPresented: $showingAgentConnection) {
             AgentConnectionView()
                 .frame(minWidth: 520, minHeight: 480)
         }
+    }
+
+    private var runningJobs: [String] {
+        var names: [String] = []
+        if winTunerViewModel.isRunning { names.append("WinGet Packager") }
+        if localInstallerViewModel.phase == .packaging { names.append("Local Installer Packager") }
+        if newPackageViewModel.isBuildRunning { names.append("macOS package build") }
+        if windowsService.state == .running { names.append("Windows package build") }
+        return names
     }
 
     @ViewBuilder
@@ -44,18 +67,18 @@ struct RootView: View {
         // A binding, not a plain value: `NewPackageView` clears it from
         // `.onAppear` (a legitimate lifecycle hook) once applied, rather than
         // this body mutating `@State` inline during view evaluation.
-        case .newPackage: NewPackageView(pendingTemplate: $pendingTemplate)
+        case .newPackage: NewPackageView(viewModel: newPackageViewModel, pendingTemplate: $pendingTemplate)
         case .buildHistory: BuildHistoryView()
         case .templates: TemplatesView()
         case .signing: SigningView()
         case .managedSettings: ManagedSettingsView()
         case .settings: SettingsView()
-        case .winGetCatalog: WindowsAutoPackageView()
+        case .winGetCatalog: WindowsAutoPackageView(search: windowsSearch, service: windowsService)
         case .newWindowsPackage: WindowsPackageCatalogView()
         case .windowsBuildJobs: WindowsBuildJobsView()
         case .windowsPackageCatalog: WindowsPackageCatalogView()
-        case .winTunerPackager: WinTunerPackagerRootView()
-        case .localInstaller: LocalInstallerPackagerView()
+        case .winTunerPackager: WinTunerPackagerRootView(configurationViewModel: winTunerViewModel)
+        case .localInstaller: LocalInstallerPackagerView(vm: localInstallerViewModel)
         case .intune: IntuneView(viewModel: intuneViewModel)
         }
     }

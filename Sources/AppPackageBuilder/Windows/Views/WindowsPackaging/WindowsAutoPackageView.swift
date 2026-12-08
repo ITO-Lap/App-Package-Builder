@@ -4,19 +4,18 @@ import SwiftUI
 /// controls remain available but do not interrupt an ordinary package build.
 @MainActor
 struct WindowsAutoPackageView: View {
-    @StateObject private var search: UnifiedWinGetCatalogViewModel
-    @StateObject private var service: WindowsAutoPackageService
+    // Owned by RootView so a running build survives sidebar navigation.
+    @ObservedObject var search: UnifiedWinGetCatalogViewModel
+    @ObservedObject var service: WindowsAutoPackageService
     @State private var target: WindowsAutoPackageService.DeploymentTarget = .both
     @State private var architecture: WinGetPackageDetail.Architecture = .x64
     @State private var customExportName = ""
     @State private var showAdvanced = false
     @State private var showLog = false
 
-    init() {
-        let connectionStore = WindowsAgentConnectionStore()
-        let client = connectionStore.makeClient()
-        _search = StateObject(wrappedValue: UnifiedWinGetCatalogViewModel(client: client, additionalProviders: [WingetRunDiscoveryProvider(), WinstallDiscoveryProvider()]))
-        _service = StateObject(wrappedValue: WindowsAutoPackageService(client: client))
+    init(search: UnifiedWinGetCatalogViewModel, service: WindowsAutoPackageService) {
+        self.search = search
+        self.service = service
     }
 
     var body: some View {
@@ -35,6 +34,7 @@ struct WindowsAutoPackageView: View {
             .padding(24)
         }
         .onAppear { search.checkAgentReachable() }
+        .errorAlert("Windows package failed", message: { if case .failed(let m) = service.state { return m } else { return nil } }())
     }
 
     private var agentStatus: some View {

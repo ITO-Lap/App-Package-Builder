@@ -2,15 +2,13 @@ import SwiftUI
 
 struct NewPackageView: View {
     @EnvironmentObject private var settings: SettingsStore
-    @StateObject private var viewModel: NewPackageViewModel
+    // Owned by RootView so a running build survives sidebar navigation.
+    @ObservedObject var viewModel: NewPackageViewModel
     @State private var showOverwriteAlert = false
     @Binding var pendingTemplate: PackageTemplate?
 
-    init(pendingTemplate: Binding<PackageTemplate?> = .constant(nil)) {
-        // `SettingsStore`'s properties are `@AppStorage`, backed by the shared
-        // `UserDefaults.standard` — a freshly constructed instance here reads
-        // the same persisted values as the one injected into the environment.
-        _viewModel = StateObject(wrappedValue: NewPackageViewModel(settings: SettingsStore()))
+    init(viewModel: NewPackageViewModel, pendingTemplate: Binding<PackageTemplate?> = .constant(nil)) {
+        self.viewModel = viewModel
         _pendingTemplate = pendingTemplate
     }
 

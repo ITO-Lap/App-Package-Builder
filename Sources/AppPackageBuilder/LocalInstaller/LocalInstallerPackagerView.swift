@@ -3,7 +3,8 @@ import AppKit
 
 /// "Local Installer": browse an .msi/.exe/.msix/.appx (or a source folder) and build an .intunewin on this Mac.
 struct LocalInstallerPackagerView: View {
-    @StateObject private var vm = LocalInstallerViewModel()
+    // Owned by RootView so a running build survives sidebar navigation.
+    @ObservedObject var vm: LocalInstallerViewModel
 
     var body: some View {
         ScrollView {
@@ -22,6 +23,7 @@ struct LocalInstallerPackagerView: View {
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
+        .errorAlert("Packaging failed", message: { if case .failed(let m) = vm.phase { return m } else { return nil } }())
     }
 
     // MARK: Cards

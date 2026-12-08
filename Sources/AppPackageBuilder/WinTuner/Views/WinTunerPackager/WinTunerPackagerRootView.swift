@@ -6,13 +6,15 @@ import SwiftUI
 struct WinTunerPackagerRootView: View {
     @EnvironmentObject private var settings: SettingsStore
     @StateObject private var dependencyViewModel = WinTunerDependencyViewModel()
-    @StateObject private var configurationViewModel = WinTunerConfigurationViewModel()
+    // Owned by RootView so a running package job survives sidebar navigation.
+    @ObservedObject var configurationViewModel: WinTunerConfigurationViewModel
     @StateObject private var searchViewModel: WinGetLocalSearchViewModel
 
     @State private var confirmingInstall = false
     @State private var confirmingUpdate = false
 
-    init() {
+    init(configurationViewModel: WinTunerConfigurationViewModel) {
+        self.configurationViewModel = configurationViewModel
         // `isOptionalProviderEnabled` is a closure rather than a hard
         // dependency on `SettingsStore` so the search view model stays
         // testable without constructing the real settings store.
@@ -35,6 +37,9 @@ struct WinTunerPackagerRootView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .errorAlert("Packaging failed", message: configurationViewModel.runError ?? configurationViewModel.quickError)
+        .errorAlert("Could not load package details", message: configurationViewModel.loadVersionsError ?? configurationViewModel.resolveManifestError)
+        .errorAlert("WinTuner setup problem", message: dependencyViewModel.lastError)
         .task {
             await dependencyViewModel.checkOnAppear()
         }

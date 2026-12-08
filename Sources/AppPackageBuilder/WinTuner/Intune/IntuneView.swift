@@ -8,6 +8,11 @@ struct IntuneView: View {
     @ObservedObject var viewModel: IntuneViewModel
 
     var body: some View {
+        content
+            .errorAlert("Intune error", message: viewModel.errorMessage)
+    }
+
+    @ViewBuilder private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
