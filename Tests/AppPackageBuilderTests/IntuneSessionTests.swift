@@ -83,7 +83,7 @@ final class IntuneViewModelTests: XCTestCase {
     }
 
     private func connected(_ fake: FakeSession) async -> IntuneViewModel {
-        let vm = IntuneViewModel(session: fake, defaults: UserDefaults(suiteName: "intune-t-\(UUID().uuidString)")!)
+        let vm = IntuneViewModel(session: fake, defaults: UserDefaults(suiteName: "intune-t-\(UUID().uuidString)")!, hostResolver: { _ in true })
         vm.mode = .secret
         vm.tenantId = "tenant-1"; vm.clientId = "client-1"; vm.clientSecret = "s3cret"
         vm.connect()
@@ -122,35 +122,59 @@ final class IntuneViewModelTests: XCTestCase {
         XCTAssertNil(vm.pendingAction)
     }
 
-    func testUploadValidatesInputAndMissingFolder() async {
-        let fake = FakeSession()
-        let vm = await connected(fake)
-        vm.uploadPackageId = "bad id"; vm.uploadVersion = "1"
-        vm.requestUpload()
-        XCTAssertNil(vm.pendingAction); XCTAssertNotNil(vm.errorMessage)
-        vm.uploadPackageId = "7zip.7zip"; vm.uploadVersion = "../x"
-        vm.requestUpload()
-        XCTAssertNil(vm.pendingAction)
-        vm.uploadVersion = "9.9.9"; vm.packagesRoot = "/nonexistent-root"
-        vm.requestUpload()
-        XCTAssertNil(vm.pendingAction)
-        XCTAssertTrue(vm.errorMessage?.contains("Package it first") ?? false)
+    private func makeLayout(_ root: URL, app: String = "7-Zip", id: String = "7zip.7zip", version: String = "9.9.9") throws {
+        let dir = root.appendingPathComponent("\(app)/\(id)/\(version)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data("{}".utf8).write(to: dir.appendingPathComponent("win32LobApp.json"))
     }
 
-    func testUploadSendsDeployAfterConfirm() async throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(at: root.appendingPathComponent("7zip.7zip/9.9.9"), withIntermediateDirectories: true)
+    func testScanFindsWinTunerLayoutAtAnyDepthAndDerivesRoot() throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try makeLayout(base)                                   // <base>/<App>/<id>/<ver> (what the packager writes)
+        try FileManager.default.createDirectory(at: base.appendingPathComponent("junk/dir"), withIntermediateDirectories: true)
+        let found = LocalPackage.scan(base: base.path)
+        XCTAssertEqual(found.count, 1)
+        XCTAssertEqual(found[0].packageId, "7zip.7zip")
+        XCTAssertEqual(found[0].version, "9.9.9")
+        XCTAssertEqual(URL(fileURLWithPath: found[0].root).lastPathComponent, "7-Zip")
+        XCTAssertTrue(found[0].root.hasSuffix(base.lastPathComponent + "/7-Zip"))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: found[0].folder.path))
+    }
+
+    func testUploadNeedsSelectionAndSendsDiscoveredRootAfterConfirm() async throws {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let fake = FakeSession()
         fake.responses["listApps"] = Data(#"{"apps":[]}"#.utf8)
         let vm = await connected(fake)
-        vm.uploadPackageId = "7zip.7zip"; vm.uploadVersion = "9.9.9"; vm.packagesRoot = root.path
+        vm.packagesRoot = base.path
+        vm.scanLocalPackages()
+        vm.requestUpload()
+        XCTAssertNil(vm.pendingAction); XCTAssertNotNil(vm.errorMessage)   // nothing to upload yet
+
+        try makeLayout(base)
+        vm.scanLocalPackages()
+        XCTAssertEqual(vm.localPackages.count, 1)
         vm.requestUpload()
         XCTAssertNotNil(vm.pendingAction)
+        XCTAssertFalse(fake.calls.contains { $0.0 == "deploy" }, "no upload before confirmation")
         vm.confirmPending()
         for _ in 0..<50 where !fake.calls.contains(where: { $0.0 == "deploy" }) { try await Task.sleep(nanoseconds: 20_000_000) }
         let deploy = fake.calls.first { $0.0 == "deploy" }
         XCTAssertEqual(deploy?.1["packageId"] as? String, "7zip.7zip")
+        XCTAssertEqual((deploy?.1["rootFolder"] as? String).map { URL(fileURLWithPath: $0).lastPathComponent }, "7-Zip")
         XCTAssertNil(deploy?.1["graphId"])
+    }
+
+    func testDnsFailureShortCircuitsBeforeSignIn() async {
+        let fake = FakeSession()
+        let vm = IntuneViewModel(session: fake, defaults: UserDefaults(suiteName: "intune-t-\(UUID().uuidString)")!, hostResolver: { _ in false })
+        vm.username = "a@b.com"
+        vm.connect()
+        for _ in 0..<50 where vm.errorMessage == nil { try? await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertEqual(vm.errorMessage, IntuneViewModel.dnsHelp)
+        XCTAssertTrue(fake.calls.isEmpty, "no worker request when DNS is broken")
+        XCTAssertEqual(vm.connection, .disconnected)
+        XCTAssertFalse(vm.isBusy)
     }
 
     func testSettingsPersistWithoutSecret() {
