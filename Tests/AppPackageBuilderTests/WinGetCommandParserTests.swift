@@ -36,4 +36,9 @@ final class WinGetCommandParserTests: XCTestCase {
         XCTAssertThrowsError(try WinGetCommandParser.parse("winget install --id A.B --override \"x")) { XCTAssertEqual($0 as? WinGetCommandParserError, .unterminatedQuote) }
         XCTAssertThrowsError(try WinGetCommandParser.parse("winget install --id A.B -a mips"))
     }
+
+    func testOverrideValueMayStartWithADash() throws {
+        let parsed = try WinGetCommandParser.parse(#"winget install --id A.B --override "--quiet --wait --norestart""#)
+        XCTAssertEqual(parsed.installerArguments, "--quiet --wait --norestart")
+    }
 }

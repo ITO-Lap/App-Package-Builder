@@ -77,9 +77,12 @@ enum WinGetCommandParser {
         var result = ParsedWinGetCommand(packageId: "")
         var index = 0
 
+        // `--override` takes installer switches, which legitimately start with
+        // `-` (e.g. --override "--quiet --wait"), so its value may begin with a dash.
         func value(for flag: String) throws -> String {
             index += 1
-            guard index < tokens.count, !tokens[index].hasPrefix("-") || tokens[index] == "-" else {
+            let allowDash = flag.lowercased() == "--override"
+            guard index < tokens.count, allowDash || !tokens[index].hasPrefix("-") || tokens[index] == "-" else {
                 throw WinGetCommandParserError.missingValue(flag)
             }
             return tokens[index]
