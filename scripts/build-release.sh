@@ -138,7 +138,7 @@ cat > "$CONTENTS_PATH/Info.plist" <<EOF
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.developer-tools</string>
     <key>NSHumanReadableCopyright</key>
-    <string>Copyright © AKVERMA. All rights reserved.</string>
+    <string>Developed by Avinash Kumar Verma. Copyright © AKVERMA. All rights reserved.</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>NSHighResolutionCapable</key>

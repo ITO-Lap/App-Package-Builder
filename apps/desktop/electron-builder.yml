@@ -1,0 +1,32 @@
+appId: com.AKVERMA.AppPackageBuilder
+productName: App Package Builder
+copyright: Developed by Avinash Kumar Verma
+directories:
+  output: release
+files:
+  - dist/**
+  - package.json
+# Bundled PowerShell + WinTuner runtime is placed in runtime/<platform>-<arch>/
+# by scripts/fetch-runtime (Phase 2) and shipped outside the asar.
+extraResources:
+  - from: runtime/${os}-${arch}
+    to: runtime
+    filter: ["**/*"]
+mac:
+  category: public.app-category.developer-tools
+  target:
+    - { target: dmg, arch: [universal] }
+    - { target: pkg, arch: [universal] }
+  # Signing/notarization are driven by CSC_LINK / CSC_KEY_PASSWORD / APPLE_* env vars in CI.
+win:
+  target:
+    - { target: nsis, arch: [x64] }
+    - { target: msi, arch: [x64] }
+  # Code signing via CSC_LINK / CSC_KEY_PASSWORD (or Azure Trusted Signing) in CI.
+nsis:
+  oneClick: false
+  perMachine: true
+  allowToChangeInstallationDirectory: true
+msi:
+  oneClick: false
+  perMachine: true

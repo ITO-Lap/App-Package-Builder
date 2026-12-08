@@ -91,6 +91,13 @@ struct AppPackageBuilderApp: App {
         .windowResizability(.contentSize)
         .commands {
             CommandGroup(replacing: .newItem) { }
+            CommandGroup(replacing: .appInfo) {
+                Button("About App Package Builder") {
+                    NSApp.orderFrontStandardAboutPanel(options: [
+                        .credits: NSAttributedString(string: "Developed by Avinash Kumar Verma"),
+                    ])
+                }
+            }
             CommandGroup(before: .windowList) {
                 Button("Show Main Window") { appDelegate.showMainWindow() }
                     .keyboardShortcut("0", modifiers: .command)

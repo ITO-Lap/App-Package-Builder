@@ -52,6 +52,12 @@ struct SettingsView: View {
                 Text("On by default. Free-text name/publisher searches in the WinGet Packager (Local) module are sent to winget.run, an unofficial third-party discovery index. Switch this off to disable keyword search. Installer URLs and SHA-256 hashes always come from the official microsoft/winget-pkgs manifests.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+
+            Section("About") {
+                LabeledContent("Tool", value: "App Package Builder")
+                LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev")
+                LabeledContent("Developer", value: "Avinash Kumar Verma")
+            }
         }
         .formStyle(.grouped)
         .frame(maxWidth: 640)
