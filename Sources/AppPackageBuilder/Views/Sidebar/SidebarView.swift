@@ -3,7 +3,7 @@ import SwiftUI
 enum SidebarSection: String, CaseIterable, Identifiable {
     case overview, newPackage, buildHistory, templates, signing, managedSettings, settings
     case winGetCatalog, newWindowsPackage, windowsBuildJobs, windowsPackageCatalog
-    case winTunerPackager, localInstaller
+    case winTunerPackager, localInstaller, intune
 
     var id: String { rawValue }
 
@@ -22,6 +22,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
         case .windowsPackageCatalog: return "Windows Packages"
         case .winTunerPackager: return "WinGet Packager (Local)"
         case .localInstaller: return "Win APP"
+        case .intune: return "Intune"
         }
     }
 
@@ -40,6 +41,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
         case .windowsPackageCatalog: return "Windows deployment workspace"
         case .winTunerPackager: return "Package via PowerShell + WinTuner"
         case .localInstaller: return "Browse .msi / .exe → .intunewin"
+        case .intune: return "Upload & update apps via WinTuner"
         }
     }
 
@@ -58,6 +60,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
         case .windowsPackageCatalog: return "square.grid.2x2.fill"
         case .winTunerPackager: return "terminal.fill"
         case .localInstaller: return "doc.badge.gearshape.fill"
+        case .intune: return "icloud.and.arrow.up.fill"
         }
     }
 
@@ -65,7 +68,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
     static let deploymentGroup: [SidebarSection] = [.managedSettings]
     static let systemGroup: [SidebarSection] = [.settings]
     static let windowsPackagingGroup: [SidebarSection] = [.winGetCatalog, .newWindowsPackage, .windowsBuildJobs]
-    static let winTunerPackagerGroup: [SidebarSection] = [.localInstaller, .winTunerPackager]
+    static let winTunerPackagerGroup: [SidebarSection] = [.localInstaller, .winTunerPackager, .intune]
 }
 
 struct SidebarView: View {

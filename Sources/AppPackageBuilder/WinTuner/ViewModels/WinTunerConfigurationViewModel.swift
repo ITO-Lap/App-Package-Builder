@@ -38,6 +38,8 @@ final class WinTunerConfigurationViewModel: ObservableObject {
     @Published var quickCommand: String = ""
     @Published var quickError: String?
     @Published var quickStage: String?
+    /// Quick-package: package WinTuner's WinGet script instead of the installer.
+    @Published var quickPackageScriptMode = false
 
     private let manifestService: WinGetManifestService
     private let commandRunner: WinTunerCommandRunning
@@ -238,6 +240,7 @@ final class WinTunerConfigurationViewModel: ObservableObject {
             }
             do {
                 var config = WinTunerPackageConfiguration.draft(packageId: parsed.packageId)
+                config.packageScriptMode = quickPackageScriptMode
                 if let a = parsed.architecture { config.architecture = a }
                 if let s = parsed.scope { config.context = s }
                 if let l = parsed.locale { config.locale = l }
@@ -264,7 +267,13 @@ final class WinTunerConfigurationViewModel: ObservableObject {
                 if manifest.rawInstallerType.map({ ["zip", "portable", "msstore", "pwa"].contains($0.lowercased()) }) == true {
                     await log("[warn] Installer type \"\(manifest.rawInstallerType ?? "")\" is not a standard MSI/EXE/MSIX; packaging may need manual review.")
                 }
-                if let override = parsed.installerArguments {
+                if config.packageScriptMode {
+                    config.silentInstallerArguments = ""
+                    await log("[info] WinGet script mode: the package runs `winget install` on the PC at install time; the PC needs winget and internet access.")
+                    if BootstrapperInstallerProfile.isVisualStudio(manifest.packageId) {
+                        await log("[warn] winget's own silent switch installs only the Visual Studio core editor (no workloads). Use the offline kit or normal mode for a workload-complete install.")
+                    }
+                } else if let override = parsed.installerArguments {
                     config.silentInstallerArguments = override
                 } else if let profile = BootstrapperInstallerProfile.arguments(forPackageId: manifest.packageId) {
                     config.silentInstallerArguments = profile

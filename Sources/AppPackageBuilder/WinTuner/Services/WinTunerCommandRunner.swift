@@ -252,6 +252,9 @@ final class WinTunerCommandRunner: WinTunerCommandRunning {
         if !configuration.silentInstallerArguments.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             arguments += ["--installer-arguments", configuration.silentInstallerArguments]
         }
+        if configuration.packageScriptMode {
+            arguments.append("--package-script")
+        }
 
         let output = try await processRunner.run(
             "/bin/bash",
@@ -274,7 +277,7 @@ final class WinTunerCommandRunner: WinTunerCommandRunning {
         var skipInstallerDownload = false
         if output.stdout.contains("BPB_VERSION_FALLBACK=1") {
             log("Requested version \(manifest.version) is no longer published; packaged the latest available version instead.")
-            if configuration.downloadOriginalInstaller {
+            if configuration.downloadOriginalInstaller && !configuration.packageScriptMode {
                 do {
                     effectiveManifest = try await latestManifestProvider(
                         manifest.packageId, configuration.architecture, configuration.installerType.explicitType
@@ -288,7 +291,7 @@ final class WinTunerCommandRunner: WinTunerCommandRunning {
 
         let packageOutputURL = URL(fileURLWithPath: packageOutputDirectory, isDirectory: true)
         let downloadedInstaller: WinGetInstallerDownloadResult?
-        if configuration.downloadOriginalInstaller && !skipInstallerDownload {
+        if configuration.downloadOriginalInstaller && !skipInstallerDownload && !configuration.packageScriptMode {
             downloadedInstaller = try await installerDownloader.downloadInstaller(
                 manifest: effectiveManifest,
                 applicationName: effectiveManifest.expectedOutputName,

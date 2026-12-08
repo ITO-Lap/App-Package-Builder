@@ -27,6 +27,13 @@ struct QuickPackageCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(.separator))
 
+            Toggle(isOn: $viewModel.quickPackageScriptMode) {
+                Text("WinGet script mode: package a script that runs winget on the PC (for installers that don't wrap well)")
+                    .font(.caption)
+            }
+            .toggleStyle(.checkbox)
+            .disabled(viewModel.isRunning)
+
             HStack {
                 if viewModel.isRunning {
                     Button("Cancel", role: .destructive) { viewModel.cancelPackaging() }

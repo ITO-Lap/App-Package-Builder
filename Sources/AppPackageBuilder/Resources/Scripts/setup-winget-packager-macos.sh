@@ -25,6 +25,8 @@ INSTALLER_CONTEXT="System"
 INSTALLER_TYPE=""
 LOCALE=""
 INSTALLER_ARGUMENTS=""
+PACKAGE_SCRIPT=0
+WORKER_SCRIPT=""
 PACKAGE_TEMP_DIR=""
 
 log() {
@@ -66,6 +68,8 @@ Package options:
                               MsixBundle, Appx, or AppxBundle.
   --locale LOCALE             Optional locale, e.g. en-US.
   --installer-arguments TEXT  Optional silent installer arguments.
+  --package-script            Package a WinGet script (runs winget on the PC)
+                              instead of the installer itself.
   --yes                       Confirm a mutating install/update/test action.
   --json                      Machine-readable output for the check action.
   -h, --help                  Show this help.
@@ -133,6 +137,15 @@ while [ "$#" -gt 0 ]; do
       [ "$#" -ge 2 ] || fail "--installer-arguments requires a value."
       INSTALLER_ARGUMENTS="$2"
       shift 2
+      ;;
+    --worker)
+      [ "$#" -ge 2 ] || fail "--worker requires a value"
+      WORKER_SCRIPT="$2"
+      shift 2
+      ;;
+    --package-script)
+      PACKAGE_SCRIPT=1
+      shift
       ;;
     -h|--help)
       ACTION="help"
@@ -363,6 +376,14 @@ if ($env:BPB_INSTALLER_TYPE) {
     }
 }
 
+if ($env:BPB_PACKAGE_SCRIPT -eq '1') {
+    if ($command.Parameters.ContainsKey('PackageScript')) {
+        $params['PackageScript'] = $true
+    } else {
+        throw 'This WinTuner version does not expose PackageScript.'
+    }
+}
+
 if ($env:BPB_INSTALLER_ARGUMENTS) {
     if ($command.Parameters.ContainsKey('InstallerArguments')) {
         $params['InstallerArguments'] = $env:BPB_INSTALLER_ARGUMENTS
@@ -403,6 +424,7 @@ POWERSHELL
   export BPB_INSTALLER_TYPE="$INSTALLER_TYPE"
   export BPB_LOCALE="$LOCALE"
   export BPB_INSTALLER_ARGUMENTS="$INSTALLER_ARGUMENTS"
+  export BPB_PACKAGE_SCRIPT="$PACKAGE_SCRIPT"
 
   log "Creating package for $PACKAGE_ID..."
   "$pwsh_bin" -NoLogo -NoProfile -NonInteractive -File "$ps_script"
@@ -417,7 +439,17 @@ run_test() {
   package_application
 }
 
+run_session() {
+  local pwsh_bin=""
+  pwsh_bin="$(find_pwsh 2>/dev/null || true)"
+  [ -n "$pwsh_bin" ] || fail "PowerShell is missing. Run '$SCRIPT_NAME install --yes' first."
+  has_wintuner "$pwsh_bin" || fail "WinTuner is missing. Run '$SCRIPT_NAME install --yes' first."
+  [ -f "$WORKER_SCRIPT" ] || fail "Worker script not found: $WORKER_SCRIPT"
+  exec "$pwsh_bin" -NoLogo -NoProfile -File "$WORKER_SCRIPT"
+}
+
 case "$ACTION" in
+  session) run_session ;;
   help|-h|--help) usage ;;
   check) check_environment ;;
   install) install_dependencies ;;

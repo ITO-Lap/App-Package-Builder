@@ -63,6 +63,7 @@ struct ConfigurePhaseView: View {
             Divider().padding(.vertical, 4)
 
             VStack(alignment: .leading, spacing: 6) {
+                Toggle("WinGet script mode (runs winget on the PC instead of packaging the installer)", isOn: $viewModel.configuration.packageScriptMode)
                 Toggle("Download original installer", isOn: $viewModel.configuration.downloadOriginalInstaller)
                 Toggle("Create .intunewin package", isOn: $viewModel.configuration.createIntuneWin)
                 Toggle("Generate install script", isOn: $viewModel.configuration.generateInstallScript)
