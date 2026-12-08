@@ -362,3 +362,32 @@ final class WinTunerCommandRunner: WinTunerCommandRunning {
         }
     }
 }
+
+extension WinTunerCommandRunner: WinTunerWrapping {
+    /// Runs the bridge's `wrap` action and returns the produced `.intunewin`.
+    func wrapIntuneWin(
+        sourceDirectory: URL,
+        setupFile: String,
+        outputDirectory: URL,
+        log: @escaping @Sendable (String) -> Void
+    ) async throws -> URL {
+        let scriptPath = try resolveScriptPath()
+        try FileManager.default.createDirectory(at: outputDirectory, withIntermediateDirectories: true)
+        let output = try await processRunner.run(
+            "/bin/bash",
+            arguments: [scriptPath, "wrap", "--source", sourceDirectory.path, "--setup", setupFile, "--output", outputDirectory.path],
+            currentDirectory: nil,
+            environment: Self.plainTextEnvironment,
+            onOutputLine: Self.plain(log)
+        )
+        guard output.exitCode == 0 else {
+            throw WinTunerCommandRunnerError.commandFailed(exitCode: output.exitCode, stderr: AnsiStripper.strip(output.stderr))
+        }
+        let expected = outputDirectory.appendingPathComponent(
+            (setupFile as NSString).deletingPathExtension + ".intunewin")
+        guard FileManager.default.fileExists(atPath: expected.path) else {
+            throw WinTunerCommandRunnerError.commandFailed(exitCode: 0, stderr: "No .intunewin was produced at \(expected.path).")
+        }
+        return expected
+    }
+}

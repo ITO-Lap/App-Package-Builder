@@ -41,10 +41,25 @@ final class WinTunerConfigurationViewModel: ObservableObject {
     /// Quick-package: package WinTuner's WinGet script instead of the installer.
     @Published var quickPackageScriptMode = false
 
-    private let manifestService: WinGetManifestService
-    private let commandRunner: WinTunerCommandRunning
-    private var packagingTask: Task<Void, Never>?
-    private var isCancelRequested = false
+    // Deployment mode (New Install vs Update Existing App) and its inputs.
+    @Published var deploymentMode: DeploymentMode = .newInstall
+    @Published var updateCurrentVersion = ""
+    @Published var updateTargetVersion = ""
+    @Published var updateExistingIntuneApp = ""
+    @Published var updateInstallIfMissing = true
+    /// Update packages default to a generated winget script; off = wrap the installer as before.
+    @Published var updateScriptMode = true
+    @Published var updateTimeoutMinutes = 30
+    /// Pending review: nothing is built until the user confirms it.
+    @Published var updatePlan: WinGetUpdateArtifacts?
+    @Published var updateSpec: WinGetUpdateSpec?
+    /// Set after a successful update build, for the Results screen.
+    @Published var completedUpdate: WinGetUpdateArtifacts?
+
+    let manifestService: WinGetManifestService
+    let commandRunner: WinTunerCommandRunning
+    var packagingTask: Task<Void, Never>?
+    var isCancelRequested = false
     /// The last silent-arguments value this view model filled in itself, so a
     /// re-resolve (new version/architecture) can refresh it without
     /// overwriting anything the user typed.
@@ -420,6 +435,9 @@ final class WinTunerConfigurationViewModel: ObservableObject {
         quickCommand = ""
         quickError = nil
         quickStage = nil
+        updatePlan = nil
+        updateSpec = nil
+        completedUpdate = nil
         isRunning = false
         loadVersionsError = nil
         resolveManifestError = nil

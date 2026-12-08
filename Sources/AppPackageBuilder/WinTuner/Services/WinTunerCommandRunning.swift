@@ -22,3 +22,14 @@ protocol WinTunerCommandRunning {
         isCancelled: @escaping () -> Bool
     ) async throws -> WinTunerPackageResult
 }
+
+/// Wrapping a prepared folder into an `.intunewin` (update packages). A default
+/// implementation keeps existing conforming types (e.g. test doubles) compiling.
+protocol WinTunerWrapping {
+    func wrapIntuneWin(
+        sourceDirectory: URL,
+        setupFile: String,
+        outputDirectory: URL,
+        log: @escaping @Sendable (String) -> Void
+    ) async throws -> URL
+}

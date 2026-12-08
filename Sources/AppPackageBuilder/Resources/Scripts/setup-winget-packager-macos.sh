@@ -27,6 +27,8 @@ LOCALE=""
 INSTALLER_ARGUMENTS=""
 PACKAGE_SCRIPT=0
 WORKER_SCRIPT=""
+WRAP_SOURCE=""
+WRAP_SETUP=""
 PACKAGE_TEMP_DIR=""
 
 log() {
@@ -50,6 +52,7 @@ Usage:
   setup-winget-packager-macos.sh update [--yes]
   setup-winget-packager-macos.sh package --package-id ID [options]
   setup-winget-packager-macos.sh test [--output DIR] [--yes]
+  setup-winget-packager-macos.sh wrap --source DIR --setup FILE --output DIR
 
 Actions:
   check      Read-only environment and dependency diagnostics.
@@ -57,6 +60,7 @@ Actions:
   update     Update the installed WinTuner PowerShell module.
   package    Create an Intune package using New-WtWingetPackage.
   test       Package 7zip.7zip as an explicit proof-of-concept.
+  wrap       Wrap a prepared folder into an .intunewin (used for update packages).
 
 Package options:
   --package-id ID             Exact WinGet identifier, e.g. 7zip.7zip.
@@ -136,6 +140,16 @@ while [ "$#" -gt 0 ]; do
     --installer-arguments)
       [ "$#" -ge 2 ] || fail "--installer-arguments requires a value."
       INSTALLER_ARGUMENTS="$2"
+      shift 2
+      ;;
+    --source)
+      [ "$#" -ge 2 ] || fail "--source requires a value"
+      WRAP_SOURCE="$2"
+      shift 2
+      ;;
+    --setup)
+      [ "$#" -ge 2 ] || fail "--setup requires a value"
+      WRAP_SETUP="$2"
       shift 2
       ;;
     --worker)
@@ -439,6 +453,20 @@ run_test() {
   package_application
 }
 
+run_wrap() {
+  local pwsh_bin=""
+  pwsh_bin="$(find_pwsh 2>/dev/null || true)"
+  [ -n "$pwsh_bin" ] || fail "PowerShell is missing. Run '$SCRIPT_NAME install --yes' first."
+  has_wintuner "$pwsh_bin" || fail "WinTuner is missing. Run '$SCRIPT_NAME install --yes' first."
+  [ -d "$WRAP_SOURCE" ] || fail "Source folder not found: $WRAP_SOURCE"
+  [ -f "$WRAP_SOURCE/$WRAP_SETUP" ] || fail "Setup file not found in source folder: $WRAP_SETUP"
+  mkdir -p "$OUTPUT_DIR"
+  log "Creating .intunewin from $WRAP_SETUP..."
+  BPB_WRAP_SOURCE="$WRAP_SOURCE" BPB_WRAP_SETUP="$WRAP_SETUP" BPB_WRAP_OUT="$OUTPUT_DIR" \
+    "$pwsh_bin" -NoLogo -NoProfile -NonInteractive -Command \
+    'Import-Module WinTuner -ErrorAction Stop; $r = New-IntuneWinPackage -SourcePath $env:BPB_WRAP_SOURCE -SetupFile $env:BPB_WRAP_SETUP -DestinationPath $env:BPB_WRAP_OUT; if (-not (Get-ChildItem -Path $env:BPB_WRAP_OUT -Filter *.intunewin)) { throw "No .intunewin was produced." }; Write-Host "Created: $((Get-ChildItem -Path $env:BPB_WRAP_OUT -Filter *.intunewin | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName)"'
+}
+
 run_session() {
   local pwsh_bin=""
   pwsh_bin="$(find_pwsh 2>/dev/null || true)"
@@ -450,6 +478,7 @@ run_session() {
 
 case "$ACTION" in
   session) run_session ;;
+  wrap) run_wrap ;;
   help|-h|--help) usage ;;
   check) check_environment ;;
   install) install_dependencies ;;
