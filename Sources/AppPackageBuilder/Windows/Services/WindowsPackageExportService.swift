@@ -199,6 +199,7 @@ final class WindowsPackageExportService {
         html += "<li>Product version: \(escape(validationReport.productVersion ?? "unknown"))</li>\n"
         html += "<li>MSI product code: \(escape(validationReport.msiProductCode ?? "n/a"))</li>\n"
         html += "</ul>\n"
+        html += "<p>Detection runs as SYSTEM (32-bit PowerShell by default in Intune). Test with <code>psexec -s -i</code> in both 32-bit and 64-bit PowerShell; see docs/DETECTION-TESTING.md.</p>\n"
 
         if let override = validationReport.adminOverride {
             html += "<h2>Admin Override</h2>\n<ul>\n"

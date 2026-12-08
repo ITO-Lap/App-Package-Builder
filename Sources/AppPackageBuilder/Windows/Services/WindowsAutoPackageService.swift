@@ -132,7 +132,12 @@ final class WindowsAutoPackageService: ObservableObject {
             else { throw AutoError.actionRequired("The validated MSI filename could not be determined safely.") }
             config.installCommand = "msiexec.exe /i \"$PSScriptRoot\\Installer\\\(originalName)\" /qn /norestart"
             config.uninstallCommand = "msiexec.exe /x \(productCode) /qn /norestart"
-            config.detectionRules = [.msiProductCode(productCode)]
+            // The product code changes on major upgrades; OR a DisplayVersion check.
+            config.detectionRules = [.msiWithDisplayVersionFallback(
+                productCode: productCode,
+                displayName: detail.name,
+                version: report.productVersion ?? detail.latestVersion
+            )]
         case .exe, .msix, .msixBundle:
             // The current agent contract deliberately does not expose manifest
             // switches. Do not invent them; stop in the single review state.

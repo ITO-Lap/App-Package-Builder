@@ -109,6 +109,9 @@ private struct DetectionRuleBuilderSection: View {
                     Button("File Version") { rules.append(.fileVersion(path: "", comparator: .greaterThanOrEqual, version: "")) }
                     Button("MSI Product Code") { rules.append(.msiProductCode("")) }
                     Button("Registry Value") { rules.append(.registryValue(path: "", valueName: "", expected: "")) }
+                    Button("Uninstall DisplayVersion (survives MSI upgrades)") { rules.append(.uninstallDisplayVersion(displayName: "", comparator: .greaterThanOrEqual, version: "")) }
+                    Button("Per-user Registry Value (HKCU)") { rules.append(.perUserRegistryValue(subKey: "", valueName: "", expected: "")) }
+                    Button("Per-user File (%LocalAppData%)") { rules.append(.perUserFileExists(relativePath: "")) }
                     Button("PowerShell Custom") { rules.append(.powerShellCustom(script: "")) }
                     Button("Combined (AND/OR)") { rules.append(.combined(operator: .and, rules: [])) }
                 }
@@ -146,7 +149,11 @@ private struct DetectionRuleRow: View {
         case .fileExists: return "File Exists"
         case .fileVersion: return "File Version"
         case .msiProductCode: return "MSI Product Code"
-        case .registryValue: return "Registry Value"
+        case .registryValue: return "Registry Value (64-bit and 32-bit views)"
+        case .registryValueInView(_, _, _, let view): return "Registry Value (\(view.rawValue) view only)"
+        case .uninstallDisplayVersion: return "Uninstall DisplayVersion"
+        case .perUserRegistryValue: return "Per-user Registry Value (HKCU)"
+        case .perUserFileExists: return "Per-user File (%LocalAppData%)"
         case .powerShellCustom: return "PowerShell Custom"
         case .combined(let op, _): return "Combined (\(op.rawValue.uppercased()))"
         }
@@ -178,6 +185,39 @@ private struct DetectionRuleRow: View {
             TextField("Value Name", text: Binding(get: { valueName }, set: { rule = .registryValue(path: path, valueName: $0, expected: expected) }))
                 .textFieldStyle(.roundedBorder)
             TextField("Expected Value", text: Binding(get: { expected }, set: { rule = .registryValue(path: path, valueName: valueName, expected: $0) }))
+                .textFieldStyle(.roundedBorder)
+
+        case .registryValueInView(let path, let valueName, let expected, let view):
+            TextField("Registry Path", text: Binding(get: { path }, set: { rule = .registryValueInView(path: $0, valueName: valueName, expected: expected, view: view) }))
+                .textFieldStyle(.roundedBorder)
+            TextField("Value Name", text: Binding(get: { valueName }, set: { rule = .registryValueInView(path: path, valueName: $0, expected: expected, view: view) }))
+                .textFieldStyle(.roundedBorder)
+            TextField("Expected Value", text: Binding(get: { expected }, set: { rule = .registryValueInView(path: path, valueName: valueName, expected: $0, view: view) }))
+                .textFieldStyle(.roundedBorder)
+            Picker("Registry view", selection: Binding(get: { view }, set: { rule = .registryValueInView(path: path, valueName: valueName, expected: expected, view: $0) })) {
+                ForEach(DetectionRule.RegistryView.allCases) { v in Text(v.rawValue).tag(v) }
+            }
+
+        case .uninstallDisplayVersion(let displayName, let comparator, let version):
+            TextField("Display Name (wildcards * allowed)", text: Binding(get: { displayName }, set: { rule = .uninstallDisplayVersion(displayName: $0, comparator: comparator, version: version) }))
+                .textFieldStyle(.roundedBorder)
+            Picker("Comparator", selection: Binding(get: { comparator }, set: { rule = .uninstallDisplayVersion(displayName: displayName, comparator: $0, version: version) })) {
+                ForEach(DetectionRule.Comparator.allCases) { c in Text(c.rawValue).tag(c) }
+            }
+            TextField("Version", text: Binding(get: { version }, set: { rule = .uninstallDisplayVersion(displayName: displayName, comparator: comparator, version: $0) }))
+                .textFieldStyle(.roundedBorder)
+
+        case .perUserRegistryValue(let subKey, let valueName, let expected):
+            TextField("HKCU sub key (e.g. Software\\Vendor\\App)", text: Binding(get: { subKey }, set: { rule = .perUserRegistryValue(subKey: $0, valueName: valueName, expected: expected) }))
+                .textFieldStyle(.roundedBorder)
+            TextField("Value Name", text: Binding(get: { valueName }, set: { rule = .perUserRegistryValue(subKey: subKey, valueName: $0, expected: expected) }))
+                .textFieldStyle(.roundedBorder)
+            TextField("Expected Value (empty = value exists)", text: Binding(get: { expected }, set: { rule = .perUserRegistryValue(subKey: subKey, valueName: valueName, expected: $0) }))
+                .textFieldStyle(.roundedBorder)
+            Text("Checks signed-in users only (loaded registry hives).").font(.caption2).foregroundStyle(.secondary)
+
+        case .perUserFileExists(let relativePath):
+            TextField("Path under %LocalAppData% (e.g. Programs\\App\\app.exe)", text: Binding(get: { relativePath }, set: { rule = .perUserFileExists(relativePath: $0) }))
                 .textFieldStyle(.roundedBorder)
 
         case .powerShellCustom(let script):

@@ -235,7 +235,12 @@ final class WindowsPackageWizardViewModel: ObservableObject {
             config.installCommand = "msiexec /i <file>.msi /qn /norestart"
             config.uninstallCommand = "msiexec /x <file>.msi /qn /norestart"
             if let code = validationReport?.msiProductCode {
-                config.detectionRules = [.msiProductCode(code)]
+                // The product code changes on major upgrades; OR a DisplayVersion check.
+                config.detectionRules = [.msiWithDisplayVersionFallback(
+                    productCode: code,
+                    displayName: detail.name,
+                    version: validationReport?.productVersion ?? selectedVersion ?? detail.latestVersion
+                )]
             }
         case .exe:
             config.installCommand = "<file>.exe /S"

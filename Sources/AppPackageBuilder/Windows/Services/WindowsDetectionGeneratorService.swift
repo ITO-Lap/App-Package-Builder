@@ -17,6 +17,11 @@ final class WindowsDetectionGeneratorService {
         lines.append("")
         lines.append("# Exit 0 = detected/installed. Exit 1 = not detected.")
         lines.append("")
+        let helpers = requiredHelpers(for: rules)
+        if !helpers.isEmpty {
+            lines.append(helpers.joined(separator: "\n\n"))
+            lines.append("")
+        }
         lines.append("function Test-Rule {")
         lines.append(indent(renderRule(rules), by: 1))
         lines.append("}")
@@ -85,7 +90,15 @@ final class WindowsDetectionGeneratorService {
         case .msiProductCode(let code):
             return renderMsiProductCode(code)
         case .registryValue(let path, let valueName, let expected):
-            return renderRegistryValue(path: path, valueName: valueName, expected: expected)
+            return renderRegistryValue(path: path, valueName: valueName, expected: expected, view: .both)
+        case .registryValueInView(let path, let valueName, let expected, let view):
+            return renderRegistryValue(path: path, valueName: valueName, expected: expected, view: view)
+        case .uninstallDisplayVersion(let displayName, let comparator, let version):
+            return renderUninstallDisplayVersion(displayName: displayName, comparator: comparator, version: version)
+        case .perUserRegistryValue(let subKey, let valueName, let expected):
+            return renderPerUserRegistryValue(subKey: subKey, valueName: valueName, expected: expected)
+        case .perUserFileExists(let relativePath):
+            return renderPerUserFileExists(relativePath: relativePath)
         case .fileExists(let path):
             return renderFileExists(path: path)
         case .fileVersion(let path, let comparator, let version):
@@ -112,13 +125,97 @@ final class WindowsDetectionGeneratorService {
         """
     }
 
-    private func renderRegistryValue(path: String, valueName: String, expected: String) -> String {
-        """
-        $regPath = "\(escapePowerShellString(path))"
+    private func renderRegistryValue(path: String, valueName: String, expected: String, view: DetectionRule.RegistryView) -> String {
+        // Non-HKLM hives (HKCU, HKCR, HKU) have no 32/64-bit view to choose.
+        guard let target = hklmTarget(path: path, requested: view) else {
+            return """
+            $regPath = "\(escapePowerShellString(path))"
+            $regName = "\(escapePowerShellString(valueName))"
+            if (-not (Test-Path $regPath)) { return $false }
+            $actual = (Get-ItemProperty -Path $regPath -Name $regName -ErrorAction SilentlyContinue).$regName
+            return ($null -ne $actual -and "$actual" -eq "\(escapePowerShellString(expected))")
+            """
+        }
+        // Views are read explicitly through .NET so the result is the same in
+        // 32-bit and 64-bit PowerShell hosts (Intune defaults to 32-bit).
+        let views = target.views.map { "'\($0)'" }.joined(separator: ", ")
+        return """
+        $subKey = "\(escapePowerShellString(target.subKey))"
         $regName = "\(escapePowerShellString(valueName))"
-        if (-not (Test-Path $regPath)) { return $false }
-        $actual = (Get-ItemProperty -Path $regPath -Name $regName -ErrorAction SilentlyContinue).$regName
-        return ($null -ne $actual -and "$actual" -eq "\(escapePowerShellString(expected))")
+        $expected = "\(escapePowerShellString(expected))"
+        foreach ($view in @(\(views))) {
+            $actual = Get-HklmValue -SubKey $subKey -Name $regName -View $view
+            if ($null -ne $actual -and "$actual" -eq $expected) { return $true }
+        }
+        return $false
+        """
+    }
+
+    private func renderUninstallDisplayVersion(displayName: String, comparator: DetectionRule.Comparator, version: String) -> String {
+        """
+        # Uninstall-key DisplayName/DisplayVersion lookup (64-bit and 32-bit
+        # views). Unlike the MSI product code this survives major upgrades.
+        $namePattern = "\(escapePowerShellString(displayName))"
+        $requiredVersion = ConvertTo-DetectVersion '\(escapeSingleQuoted(version))'
+        if ($null -eq $requiredVersion) { return $false }
+        foreach ($view in @('x64', 'x86')) {
+            $base = Open-HklmView $view
+            try {
+                $root = $base.OpenSubKey('SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall')
+                if ($null -eq $root) { continue }
+                try {
+                    foreach ($entryName in $root.GetSubKeyNames()) {
+                        $entry = $root.OpenSubKey($entryName)
+                        if ($null -eq $entry) { continue }
+                        try {
+                            $displayName = $entry.GetValue('DisplayName')
+                            if ($null -eq $displayName -or "$displayName" -notlike $namePattern) { continue }
+                            $actualVersion = ConvertTo-DetectVersion "$($entry.GetValue('DisplayVersion'))"
+                            if ($null -eq $actualVersion) { continue }
+                            if ($actualVersion \(comparatorOperator(comparator)) $requiredVersion) { return $true }
+                        } finally { $entry.Close() }
+                    }
+                } finally { $root.Close() }
+            } finally { $base.Close() }
+        }
+        return $false
+        """
+    }
+
+    private func renderPerUserRegistryValue(subKey: String, valueName: String, expected: String) -> String {
+        """
+        # Per-user (HKCU) check. Detection runs as SYSTEM, so look in the HKU
+        # hive of every user profile that is currently loaded. Read-only: signed
+        # out users' NTUSER.DAT files are not mounted.
+        $subKey = "\(escapePowerShellString(trimLeadingBackslashes(subKey)))"
+        $regName = "\(escapePowerShellString(valueName))"
+        $expected = "\(escapePowerShellString(expected))"
+        $users = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::Users, [Microsoft.Win32.RegistryView]::Registry64)
+        try {
+            foreach ($userProfile in Get-UserProfiles) {
+                $key = $users.OpenSubKey("$($userProfile.Sid)\\$subKey")
+                if ($null -eq $key) { continue }
+                try {
+                    $actual = $key.GetValue($regName)
+                    if ($null -eq $actual) { continue }
+                    if ($expected -eq '' -or "$actual" -eq $expected) { return $true }
+                } finally { $key.Close() }
+            }
+        } finally { $users.Close() }
+        return $false
+        """
+    }
+
+    private func renderPerUserFileExists(relativePath: String) -> String {
+        """
+        # Per-user file under %LocalAppData% in any user profile on this PC.
+        $relativePath = "\(escapePowerShellString(localAppDataRelative(relativePath)))"
+        if ($relativePath -eq '' -or [System.IO.Path]::IsPathRooted($relativePath) -or $relativePath -match '(^|[\\/])\\.\\.([\\/]|$)') { return $false }
+        foreach ($userProfile in Get-UserProfiles) {
+            $candidate = Join-Path (Join-Path $userProfile.Path 'AppData\\Local') $relativePath
+            if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $true }
+        }
+        return $false
         """
     }
 
@@ -133,7 +230,7 @@ final class WindowsDetectionGeneratorService {
         $filePath = "\(escapePowerShellString(path))"
         if (-not (Test-Path -Path $filePath -PathType Leaf)) { return $false }
         $actualVersion = [Version](Get-Item $filePath).VersionInfo.FileVersion
-        $requiredVersion = [Version]'\(escapePowerShellString(version))'
+        $requiredVersion = [Version]'\(escapeSingleQuoted(version))'
         return ($actualVersion \(comparatorOperator(comparator)) $requiredVersion)
         """
     }
@@ -184,6 +281,129 @@ final class WindowsDetectionGeneratorService {
         }
     }
 
+    // MARK: - Helper functions emitted into the script
+
+    /// Helper functions the rule tree needs, in dependency order. Emitted only
+    /// when used so scripts for older rule types are unchanged.
+    private func requiredHelpers(for rule: DetectionRule) -> [String] {
+        var needsView = false, needsVersion = false, needsProfiles = false
+        func walk(_ r: DetectionRule) {
+            switch r {
+            case .registryValue(let path, _, _), .registryValueInView(let path, _, _, _):
+                if hklmTarget(path: path, requested: .both) != nil { needsView = true }
+            case .uninstallDisplayVersion:
+                needsView = true; needsVersion = true
+            case .perUserRegistryValue, .perUserFileExists:
+                needsView = true; needsProfiles = true
+            case .combined(_, let children):
+                children.forEach(walk)
+            case .msiProductCode, .fileExists, .fileVersion, .powerShellCustom:
+                break
+            }
+        }
+        walk(rule)
+        var helpers: [String] = []
+        if needsView {
+            helpers.append("""
+            # Registry views are opened explicitly so results do not depend on
+            # whether Intune launched 32-bit or 64-bit PowerShell.
+            function Open-HklmView([string]$view) {
+                $regView = if ($view -eq 'x86') { [Microsoft.Win32.RegistryView]::Registry32 } else { [Microsoft.Win32.RegistryView]::Registry64 }
+                return [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine, $regView)
+            }
+
+            function Get-HklmValue([string]$SubKey, [string]$Name, [string]$View) {
+                $base = Open-HklmView $View
+                try {
+                    $key = $base.OpenSubKey($SubKey)
+                    if ($null -eq $key) { return $null }
+                    try { return $key.GetValue($Name) } finally { $key.Close() }
+                } finally { $base.Close() }
+            }
+            """)
+        }
+        if needsVersion {
+            helpers.append("""
+            # Parses the leading numeric part of a version string ("v1.2.3 (x64)" -> 1.2.3).
+            function ConvertTo-DetectVersion([string]$text) {
+                if ($text -match '^\\s*v?(\\d+(\\.\\d+){0,3})') {
+                    $v = $Matches[1]
+                    if ($v -notmatch '\\.') { $v = "$v.0" }
+                    $parsed = $null
+                    if ([Version]::TryParse($v, [ref]$parsed)) { return $parsed }
+                }
+                return $null
+            }
+            """)
+        }
+        if needsProfiles {
+            helpers.append("""
+            # Real user profiles (domain/local/AAD SIDs), from the ProfileList key.
+            # System and service accounts (S-1-5-18/19/20) are skipped.
+            function Get-UserProfiles {
+                $base = Open-HklmView 'x64'
+                try {
+                    $list = $base.OpenSubKey('SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList')
+                    if ($null -eq $list) { return }
+                    try {
+                        foreach ($sid in $list.GetSubKeyNames()) {
+                            if ($sid -notmatch '^S-1-(5-21|12-1)-') { continue }
+                            $entry = $list.OpenSubKey($sid)
+                            if ($null -eq $entry) { continue }
+                            try {
+                                $path = $entry.GetValue('ProfileImagePath')
+                                if ($path) { [pscustomobject]@{ Sid = $sid; Path = [Environment]::ExpandEnvironmentVariables("$path") } }
+                            } finally { $entry.Close() }
+                        }
+                    } finally { $list.Close() }
+                } finally { $base.Close() }
+            }
+            """)
+        }
+        return helpers
+    }
+
+    /// For an HKLM path: the sub key and the views to read. `nil` for other hives.
+    private func hklmTarget(path: String, requested: DetectionRule.RegistryView) -> (subKey: String, views: [String])? {
+        let normalized = path.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "/", with: "\\")
+        let prefixes = ["Registry::HKEY_LOCAL_MACHINE\\", "HKEY_LOCAL_MACHINE\\", "HKLM:\\", "HKLM\\"]
+        guard let prefix = prefixes.first(where: { normalized.range(of: $0, options: [.anchored, .caseInsensitive]) != nil }) else {
+            return nil
+        }
+        var subKey = String(normalized.dropFirst(prefix.count))
+        while subKey.hasSuffix("\\") { subKey.removeLast() }
+
+        let wow = "SOFTWARE\\WOW6432Node\\"
+        if subKey.range(of: wow, options: [.anchored, .caseInsensitive]) != nil {
+            // An explicit WOW6432Node path names the 32-bit view.
+            return ("SOFTWARE\\" + subKey.dropFirst(wow.count), ["x86"])
+        }
+        // Only HKLM\SOFTWARE is split into 32/64-bit views; other keys are shared.
+        guard subKey.range(of: "SOFTWARE\\", options: [.anchored, .caseInsensitive]) != nil else {
+            return (subKey, ["x64"])
+        }
+        switch requested {
+        case .both: return (subKey, ["x64", "x86"])
+        case .x64: return (subKey, ["x64"])
+        case .x86: return (subKey, ["x86"])
+        }
+    }
+
+    private func trimLeadingBackslashes(_ value: String) -> String {
+        var result = value
+        while result.hasPrefix("\\") { result.removeFirst() }
+        return result
+    }
+
+    /// Accepts "%LocalAppData%\\X" as well as "X"; both mean `X` under AppData\Local.
+    private func localAppDataRelative(_ value: String) -> String {
+        var result = value.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "/", with: "\\")
+        if let range = result.range(of: "%LocalAppData%", options: [.anchored, .caseInsensitive]) {
+            result.removeSubrange(range)
+        }
+        return trimLeadingBackslashes(result)
+    }
+
     // MARK: - Shared script scaffolding
 
     private func scriptPreamble(title: String) -> [String] {
@@ -205,7 +425,10 @@ final class WindowsDetectionGeneratorService {
     }
 
     private func escapePowerShellString(_ value: String) -> String {
-        value.replacingOccurrences(of: "`", with: "``").replacingOccurrences(of: "\"", with: "`\"")
+        // `$` too: inside a double-quoted PowerShell string `$(...)` and `$var` expand.
+        value.replacingOccurrences(of: "`", with: "``")
+            .replacingOccurrences(of: "$", with: "`$")
+            .replacingOccurrences(of: "\"", with: "`\"")
     }
 
     private func escapeSingleQuoted(_ value: String) -> String {
