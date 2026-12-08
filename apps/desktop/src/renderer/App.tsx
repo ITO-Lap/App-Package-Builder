@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppInfo, Platform, RequirementCheck } from '../shared/ipc';
 import { store, useStore } from './store';
+import { WinGetPackager } from './WinGetPackager';
 
 type Section = { id: string; label: string; platforms: Platform[] };
 // Mac-only modules are hidden on Windows (they need pkgbuild/codesign/brew).
@@ -35,7 +36,8 @@ export function App() {
       <main>
         {section === 'overview' && <Overview info={info} />}
         {section === 'about' && <About info={info} />}
-        {!['overview', 'about'].includes(section) && <ComingSoon label={SECTIONS.find(s => s.id === section)!.label} />}
+        {section === 'winget' && <WinGetPackager info={info} />}
+        {!['overview', 'about', 'winget'].includes(section) && <ComingSoon label={SECTIONS.find(s => s.id === section)!.label} />}
       </main>
       {error && (
         <div className="overlay" role="alertdialog" aria-modal="true">

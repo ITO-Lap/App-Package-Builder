@@ -13,3 +13,13 @@ main { flex: 1; padding: 24px; overflow: auto; }
 .dialog { background: #fff; border-radius: 10px; padding: 20px 24px; width: 420px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
 .dialog button { float: right; padding: 6px 18px; }
 .loading { padding: 40px; }
+
+.muted { color: #6b7280; font-size: 13px; }
+.bad { color: #b91c1c; }
+.row { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
+.field { display: block; margin: 12px 0; font-size: 13px; } .field input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.check { display: block; font-size: 13px; margin: 8px 0; }
+button.primary { background: #3f5cf7; color: #fff; border: 0; border-radius: 6px; padding: 8px 18px; cursor: pointer; } button.primary:disabled { opacity: .5; cursor: default; }
+button.link { background: none; border: 0; color: #3f5cf7; cursor: pointer; text-align: left; padding: 0; text-decoration: underline; }
+.log { background: #111827; color: #e5e7eb; padding: 12px; border-radius: 8px; max-height: 320px; overflow: auto; font-size: 12px; white-space: pre-wrap; }
+.results { margin-top: 12px; }

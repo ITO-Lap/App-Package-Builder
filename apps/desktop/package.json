@@ -11,9 +11,10 @@
     "build:renderer": "vite build",
     "build": "npm run build:main && npm run build:renderer",
     "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.json --noEmit",
-    "test": "node --test dist/main/*.test.js",
-    "dist:mac": "npm run build && electron-builder --mac",
-    "dist:win": "npm run build && electron-builder --win"
+    "test": "node --test \"dist/**/*.test.js\"",
+    "dist:mac": "npm run build && npm run fetch-runtime && electron-builder --mac",
+    "dist:win": "npm run build && npm run fetch-runtime && electron-builder --win",
+    "fetch-runtime": "node scripts/fetch-runtime.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -31,5 +32,6 @@
     "typescript": "^5.6.0",
     "vite": "^5.4.0",
     "wait-on": "^8.0.0"
-  }
+  },
+  "type": "commonjs"
 }

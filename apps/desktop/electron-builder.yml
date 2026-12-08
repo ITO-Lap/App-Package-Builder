@@ -6,10 +6,13 @@ directories:
 files:
   - dist/**
   - package.json
-# Bundled PowerShell + WinTuner runtime is placed in runtime/<platform>-<arch>/
-# by scripts/fetch-runtime (Phase 2) and shipped outside the asar.
+# Bundled PowerShell + WinTuner runtime is placed in runtime/<mac|win>/ by
+# `npm run fetch-runtime` and shipped outside the asar.
 extraResources:
-  - from: runtime/${os}-${arch}
+  - from: resources/winget-packager.ps1
+    to: winget-packager.ps1
+  # Portable PowerShell + WinTuner from `npm run fetch-runtime` (per OS/arch).
+  - from: runtime/${os}
     to: runtime
     filter: ["**/*"]
 mac:

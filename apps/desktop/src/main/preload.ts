@@ -4,7 +4,11 @@ import { DesktopApi, IPC, JobEvent } from '../shared/ipc';
 const api: DesktopApi = {
   appInfo: () => ipcRenderer.invoke(IPC.appInfo),
   checkRequirements: () => ipcRenderer.invoke(IPC.checkRequirements),
-  startJob: req => ipcRenderer.invoke(IPC.startJob, req),
+  wingetCheck: () => ipcRenderer.invoke(IPC.wingetCheck),
+  wingetInstall: id => ipcRenderer.invoke(IPC.wingetInstall, id),
+  wingetPackage: (id, req) => ipcRenderer.invoke(IPC.wingetPackage, id, req),
+  chooseDirectory: () => ipcRenderer.invoke(IPC.chooseDirectory),
+  showInFolder: p => ipcRenderer.invoke(IPC.showInFolder, p),
   cancelJob: id => ipcRenderer.invoke(IPC.cancelJob, id),
   onJobEvent: cb => {
     const handler = (_: unknown, e: JobEvent) => cb(e);

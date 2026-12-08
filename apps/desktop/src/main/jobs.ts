@@ -1,7 +1,25 @@
 import { ChildProcess, spawn } from 'node:child_process';
-import { JobEvent, StartJobRequest } from '../shared/ipc';
+import { JobEvent } from '../shared/ipc';
+
+export interface JobSpec {
+  jobId: string;
+  name: string;
+  command: string;
+  args: string[];
+  cwd?: string;
+  env?: NodeJS.ProcessEnv;
+  /** Lines logged before the process starts (e.g. validation notes). */
+  preamble?: string[];
+  /** Extra fields for the success event, e.g. discovered output files. */
+  onSuccess?: () => Partial<JobEvent>;
+  /** Turns the tail of the output into a friendlier failure message. */
+  explainFailure?: (tail: string) => string | undefined;
+}
 
 interface RunningJob { name: string; child: ChildProcess; cancelled: boolean }
+
+const ANSI = /\u001B\[[0-9;?]*[ -/]*[@-~]/g;
+const TAIL_LINES = 12;
 
 /**
  * Runs external commands (pwsh, pkgbuild, ...) for the whole app. Lives in the
@@ -17,41 +35,56 @@ export class JobManager {
     return [...this.jobs.values()].map(j => j.name);
   }
 
-  start(req: StartJobRequest): void {
-    if (this.jobs.has(req.jobId)) {
-      this.emit({ jobId: req.jobId, kind: 'error', message: `Job ${req.jobId} is already running.` });
+  isRunning(jobId: string): boolean { return this.jobs.has(jobId); }
+
+  start(spec: JobSpec): void {
+    const { jobId } = spec;
+    if (this.jobs.has(jobId)) {
+      this.emit({ jobId, kind: 'error', message: `${spec.name} is already running.` });
       return;
     }
+    for (const line of spec.preamble ?? []) this.emit({ jobId, kind: 'log', line });
+
     let child: ChildProcess;
     try {
-      child = spawn(req.command, req.args, { cwd: req.cwd, windowsHide: true });
+      child = spawn(spec.command, spec.args, { cwd: spec.cwd, env: spec.env, windowsHide: true });
     } catch (err) {
-      this.emit({ jobId: req.jobId, kind: 'error', message: errText(err) });
+      this.emit({ jobId, kind: 'error', message: errText(err) });
       return;
     }
-    const job: RunningJob = { name: req.name, child, cancelled: false };
-    this.jobs.set(req.jobId, job);
+    const job: RunningJob = { name: spec.name, child, cancelled: false };
+    this.jobs.set(jobId, job);
 
+    const tail: string[] = [];
     const pump = (buf: Buffer) => {
-      for (const line of buf.toString('utf8').split(/\r?\n/)) {
-        if (line) this.emit({ jobId: req.jobId, kind: 'log', line });
+      for (const raw of buf.toString('utf8').split(/\r?\n/)) {
+        const line = raw.replace(ANSI, '');
+        // WinTuner's module emits this harmless internal logging glitch.
+        if (!line.trim() || line.includes('Write log to PowerShell failed')) continue;
+        tail.push(line);
+        if (tail.length > TAIL_LINES) tail.shift();
+        this.emit({ jobId, kind: 'log', line });
       }
     };
     child.stdout?.on('data', pump);
     child.stderr?.on('data', pump);
     // e.g. ENOENT when the tool is not installed: always surface it.
     child.on('error', err => {
-      this.jobs.delete(req.jobId);
-      this.emit({ jobId: req.jobId, kind: 'error', message: `Could not start "${req.command}": ${errText(err)}` });
+      this.jobs.delete(jobId);
+      this.emit({ jobId, kind: 'error', message: `Could not start "${spec.command}": ${errText(err)}` });
     });
     child.on('close', code => {
-      if (!this.jobs.delete(req.jobId)) return; // already reported via 'error'
+      if (!this.jobs.delete(jobId)) return; // already reported via 'error'
       if (job.cancelled) {
-        this.emit({ jobId: req.jobId, kind: 'error', message: `${req.name} was cancelled.` });
+        this.emit({ jobId, kind: 'error', message: `${spec.name} was cancelled.` });
       } else if (code === 0) {
-        this.emit({ jobId: req.jobId, kind: 'done', exitCode: 0 });
+        let extra: Partial<JobEvent> = {};
+        try { extra = spec.onSuccess?.() ?? {}; } catch { /* output discovery is best effort */ }
+        this.emit({ jobId, kind: 'done', exitCode: 0, ...extra });
       } else {
-        this.emit({ jobId: req.jobId, kind: 'error', exitCode: code ?? -1, message: `${req.name} failed (exit code ${code}). See the log for details.` });
+        const text = tail.join('\n');
+        const detail = spec.explainFailure?.(text) ?? (tail.length ? tail.slice(-3).join(' | ') : '');
+        this.emit({ jobId, kind: 'error', exitCode: code ?? -1, message: `${spec.name} failed (exit code ${code})${detail ? `: ${detail}` : '. See the log for details.'}` });
       }
     });
   }

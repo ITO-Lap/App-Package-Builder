@@ -7,6 +7,7 @@ export interface Job {
   status: 'running' | 'done' | 'failed';
   log: string[];
   error?: string;
+  artifacts?: string[];
 }
 
 interface State { jobs: Record<string, Job>; error: { title: string; message: string } | null }
@@ -24,12 +25,14 @@ export const store = {
   get: () => state,
   showError(title: string, message: string) { set({ ...state, error: { title, message } }); },
   dismissError() { set({ ...state, error: null }); },
-  async startJob(id: string, name: string, command: string, args: string[]) {
-    set({ ...state, jobs: { ...state.jobs, [id]: { id, name, status: 'running', log: [`$ ${command} ${args.join(' ')}`] } } });
+  /** Registers a job, then asks the main process to start it. Start-time rejections (bad input, missing PowerShell) become an alert. */
+  async startJob(id: string, name: string, launch: () => Promise<void>, header?: string) {
+    set({ ...state, jobs: { ...state.jobs, [id]: { id, name, status: 'running', log: header ? [header] : [] } } });
     try {
-      await window.desktop.startJob({ jobId: id, name, command, args });
+      await launch();
     } catch (err) {
-      this.handleEvent({ jobId: id, kind: 'error', message: err instanceof Error ? err.message : String(err) });
+      const message = (err instanceof Error ? err.message : String(err)).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+      this.handleEvent({ jobId: id, kind: 'error', message });
     }
   },
   handleEvent(e: JobEvent) {
@@ -38,7 +41,7 @@ export const store = {
     if (e.kind === 'log') {
       set({ ...state, jobs: { ...state.jobs, [e.jobId]: { ...job, log: [...job.log, e.line ?? ''] } } });
     } else if (e.kind === 'done') {
-      set({ ...state, jobs: { ...state.jobs, [e.jobId]: { ...job, status: 'done' } } });
+      set({ ...state, jobs: { ...state.jobs, [e.jobId]: { ...job, status: 'done', artifacts: e.artifacts } } });
     } else {
       set({ ...state, jobs: { ...state.jobs, [e.jobId]: { ...job, status: 'failed', error: e.message } }, error: { title: `${job.name} failed`, message: e.message ?? 'Unknown error' } });
     }
