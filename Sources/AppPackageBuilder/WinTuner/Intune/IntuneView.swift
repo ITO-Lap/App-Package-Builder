@@ -109,6 +109,7 @@ struct IntuneView: View {
                 case .interactive:
                     TextField("Work account (user@company.com)", text: $viewModel.username)
                     TextField("Tenant ID (optional)", text: $viewModel.tenantId)
+                    TextField("Your own app (client) ID (optional; use if admin consent is blocked)", text: $viewModel.clientId)
                 case .secret:
                     TextField("Tenant ID", text: $viewModel.tenantId)
                     TextField("Client (application) ID", text: $viewModel.clientId)
@@ -118,7 +119,11 @@ struct IntuneView: View {
                     Button("Connect") { viewModel.connect() }
                         .buttonStyle(.borderedProminent)
                         .disabled(!viewModel.canConnect)
-                    if viewModel.connection == .connecting { ProgressView().controlSize(.small) }
+                    if viewModel.connection == .connecting {
+                        ProgressView().controlSize(.small)
+                        Text("Finish signing in in the browser window…").font(.caption).foregroundStyle(.secondary)
+                        Button("Cancel") { viewModel.cancelSignIn() }
+                    }
                     Spacer()
                     Button("Clear saved settings") { viewModel.resetSavedSettings() }
                         .buttonStyle(.link).disabled(viewModel.isUnconfigured)

@@ -92,14 +92,20 @@ final class IntuneViewModel: ObservableObject {
     private let hostResolver: @Sendable (String) async -> Bool
     private let manifestService: WinGetManifestService
     private let commandRunner: WinTunerCommandRunning
+    /// How long to wait for the user to finish signing in before giving up.
+    private let signInTimeout: TimeInterval
+    private enum SignInEnd { case cancelled, timedOut }
+    private var signInEnd: SignInEnd?
 
     init(
         session: IntuneSessioning = IntuneSessionService(),
         manifestService: WinGetManifestService = .init(),
         commandRunner: WinTunerCommandRunning = WinTunerCommandRunner(),
         defaults: UserDefaults = .standard,
+        signInTimeout: TimeInterval = 180,
         hostResolver: @escaping @Sendable (String) async -> Bool = IntuneViewModel.systemCanResolve
     ) {
+        self.signInTimeout = signInTimeout
         self.hostResolver = hostResolver
         self.defaults = defaults
         self.session = session
@@ -199,12 +205,14 @@ final class IntuneViewModel: ObservableObject {
         switch mode {
         case .interactive:
             args["username"] = username.trimmed
+            if !clientId.trimmed.isEmpty { args["clientId"] = clientId.trimmed }
             label = tenantId.trimmed.isEmpty ? username.trimmed : "\(username.trimmed) (tenant \(tenantId.trimmed))"
         case .secret:
             args["clientId"] = clientId.trimmed
             args["clientSecret"] = clientSecret
             label = "tenant \(tenantId.trimmed) (app \(clientId.trimmed))"
         }
+        signInEnd = nil
         Task {
             if !(await hostResolver("login.microsoftonline.com")) {
                 connection = .disconnected
@@ -213,6 +221,14 @@ final class IntuneViewModel: ObservableObject {
                 isBusy = false
                 return
             }
+            // Sign-in waits on a browser window the user may close or ignore;
+            // stop the worker if it takes too long so the screen never hangs.
+            let timeout = Task { [weak self, signInTimeout] in
+                try await Task.sleep(nanoseconds: UInt64(signInTimeout * 1_000_000_000))
+                self?.signInEnd = .timedOut
+                self?.session.stop()
+            }
+            defer { timeout.cancel() }
             do {
                 _ = try await send("connect", args)
                 connection = .connected(label)
@@ -221,11 +237,63 @@ final class IntuneViewModel: ObservableObject {
                 refresh()
             } catch {
                 connection = .disconnected
-                errorMessage = error.localizedDescription
+                switch signInEnd {
+                case .cancelled:
+                    log("[info] Sign-in cancelled.")
+                case .timedOut:
+                    errorMessage = "Sign-in timed out after \(Int(signInTimeout)) seconds. Press Connect and finish signing in in the browser window that opens (check behind other windows)."
+                    log("[error] Sign-in timed out.")
+                case nil:
+                    errorMessage = Self.friendlySignInError(error.localizedDescription)
+                }
                 isBusy = false
             }
+            signInEnd = nil
             clientSecret = ""   // never keep the secret longer than the sign-in
         }
+    }
+
+    /// Abandons a sign-in that is waiting on the browser.
+    func cancelSignIn() {
+        guard connection == .connecting else { return }
+        signInEnd = .cancelled
+        session.stop()
+    }
+
+    /// Turns raw Azure AD / Graph errors into what the user should do next. The
+    /// original text is kept after the explanation so nothing is hidden.
+    static func friendlySignInError(_ raw: String) -> String {
+        let lower = raw.lowercased()
+        let advice: String?
+        if lower.contains("aadsts65001") || lower.contains("admin consent") || lower.contains("consent_required") {
+            advice = "Your organization has not approved this app yet. Ask a Global Administrator to grant admin consent, or enter your own app registration's Client ID and try again."
+        } else if lower.contains("aadsts7000215") || lower.contains("aadsts7000222") || lower.contains("invalid_client") {
+            advice = "The client secret is wrong or has expired. Create a new secret in the app registration and try again."
+        } else if lower.contains("aadsts700016") {
+            advice = "The Client ID was not found in this tenant. Check the Client ID and Tenant ID."
+        } else if lower.contains("aadsts90002") || lower.contains("aadsts900023") || lower.contains("tenant") && lower.contains("not found") {
+            advice = "The Tenant ID was not found. Check it, or leave it empty to use your account's tenant."
+        } else if lower.contains("aadsts53003") || lower.contains("aadsts530003") || lower.contains("conditional access") {
+            advice = "A Conditional Access policy blocked this sign-in (often a compliant-device or location rule). Ask your Intune/Entra administrator."
+        } else if lower.contains("aadsts50076") || lower.contains("aadsts50079") || lower.contains("aadsts50158") {
+            advice = "Multi-factor authentication is required. Press Connect and complete the MFA prompt in the browser."
+        } else if lower.contains("aadsts50126") || lower.contains("aadsts50053") || lower.contains("aadsts50057") {
+            advice = "The username or password was rejected, or the account is locked or disabled."
+        } else if lower.contains("aadsts50020") || lower.contains("aadsts50034") {
+            advice = "This account does not exist in the tenant. Check the work account and Tenant ID."
+        } else if lower.contains("authorization_requestdenied") || lower.contains("insufficient privileges") || lower.contains("forbidden") || lower.contains("(403)") {
+            advice = "Signed in, but this account lacks permission for Intune apps. It needs an Intune role (such as Application Manager) or the DeviceManagementApps.ReadWrite.All permission."
+        } else if lower.contains("a task was canceled") || lower.contains("operation was canceled") || lower.contains("user canceled") || lower.contains("window was closed") {
+            advice = "Sign-in was cancelled or the browser window was closed. Press Connect to try again."
+        } else if lower.contains("pwsh") && lower.contains("not found") {
+            advice = "PowerShell 7 was not found. Install it from the WinGet Packager screen first."
+        } else {
+            advice = nil
+        }
+        let detail = raw.split(separator: "\n").first.map(String.init)?.trimmingCharacters(in: .whitespaces) ?? raw
+        let shortDetail = detail.count > 300 ? String(detail.prefix(300)) + "…" : detail
+        guard let advice else { return raw }
+        return "\(advice)\n\nDetails: \(shortDetail)"
     }
 
     func disconnect() {

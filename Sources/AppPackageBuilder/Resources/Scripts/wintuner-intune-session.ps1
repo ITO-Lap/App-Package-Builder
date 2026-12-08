@@ -33,10 +33,14 @@ function Invoke-Op([string]$op, $a) {
             if ($a.tenantId) { $p['TenantId'] = "$($a.tenantId)" }
             if ($mode -eq 'interactive') {
                 $p['Username'] = Need $a 'username'
+                # Optional: your own app registration, for tenants that block the default app.
+                if ($a.clientId) { $p['ClientId'] = "$($a.clientId)" }
+                # -Test makes WinTuner request a token now. Without it sign-in is lazy:
+                # Connect "succeeds" without signing in and the first real call fails.
+                $p['Test'] = $true
                 if ($IsMacOS) {
-                    $p['NoBroker'] = $true
-                    $p['Test'] = $true
-                    Log 'Opening Microsoft sign-in in the default browser (macOS broker disabled)...'
+                    $p['NoBroker'] = $true   # the Windows broker does not exist on macOS
+                    Log 'Opening Microsoft sign-in in the default browser...'
                 } else {
                     Log 'Opening Microsoft sign-in (a browser window may appear)...'
                 }
