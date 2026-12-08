@@ -33,7 +33,13 @@ function Invoke-Op([string]$op, $a) {
             if ($a.tenantId) { $p['TenantId'] = "$($a.tenantId)" }
             if ($mode -eq 'interactive') {
                 $p['Username'] = Need $a 'username'
-                Log 'Opening Microsoft sign-in (a browser window may appear)...'
+                if ($IsMacOS) {
+                    $p['NoBroker'] = $true
+                    $p['Test'] = $true
+                    Log 'Opening Microsoft sign-in in the default browser (macOS broker disabled)...'
+                } else {
+                    Log 'Opening Microsoft sign-in (a browser window may appear)...'
+                }
             } elseif ($mode -eq 'secret') {
                 $p['ClientId'] = Need $a 'clientId'
                 $p['ClientSecret'] = Need $a 'clientSecret'
