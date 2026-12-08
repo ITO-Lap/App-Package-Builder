@@ -66,6 +66,84 @@ enum OfflineKitGenerator {
         exit 1
         """
 
+        let offlineArgs = "--noWeb --quiet --wait --norestart --includeRecommended \(adds)"
+
+        let intunePackage = #"""
+<#
+.SYNOPSIS
+  Builds an .intunewin that carries an offline source (e.g. a Visual Studio layout)
+  so endpoints install without downloading anything.
+.DESCRIPTION
+  1. Uses WinTuner (New-WtWingetPackage -PrepareOnly) to resolve the WinGet package and
+     generate the Intune metadata (app.json, win32LobApp.json, detection, install command).
+  2. Copies your offline source on top of the installer folder.
+  3. Zips everything with New-IntuneWinPackage into <OutputRoot>\<PackageId>\<Version>\.
+  Needs PowerShell 7 and the WinTuner module (Install-Module WinTuner). Windows or macOS.
+#>
+param(
+    [Parameter(Mandatory)][string]$LayoutPath,
+    [string]$InstallerArguments = '\#(offlineArgs)',
+    [string]$PackageId = '\#(packageId)',
+    [string]$Version,
+    [string]$OutputRoot = (Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Packages/Windows'),
+    [ValidateSet('X64', 'X86', 'Arm64', 'Neutral')][string]$Architecture = 'X64',
+    [double]$MaxSizeGB = 30
+)
+$ErrorActionPreference = 'Stop'
+Import-Module WinTuner -ErrorAction Stop
+
+if (-not (Test-Path -LiteralPath $LayoutPath -PathType Container)) { throw "Layout folder not found: $LayoutPath" }
+$layoutFiles = @(Get-ChildItem -LiteralPath $LayoutPath -Recurse -File -Force)
+if ($layoutFiles.Count -eq 0) { throw "Layout folder is empty: $LayoutPath" }
+$sizeGB = [math]::Round((($layoutFiles | Measure-Object Length -Sum).Sum) / 1GB, 2)
+Write-Host "Offline source: $($layoutFiles.Count) files, $sizeGB GB"
+if ($sizeGB -gt $MaxSizeGB) {
+    throw "Offline source is $sizeGB GB, above the $MaxSizeGB GB limit for a Win32 app (check Intune's current limit and pass -MaxSizeGB to override). Publish the layout to a share and use Install-VSOffline.ps1 instead."
+}
+
+$work = Join-Path ([IO.Path]::GetTempPath()) ("wt-offline-" + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $work | Out-Null
+try {
+    $prepare = @{
+        PackageId          = $PackageId
+        PackageFolder      = $OutputRoot
+        TempFolder         = Join-Path $work 'wintuner'
+        Architecture       = $Architecture
+        InstallerContext   = 'System'
+        InstallerArguments = $InstallerArguments
+        PrepareOnly        = $true
+    }
+    if ($Version) { $prepare['Version'] = $Version }
+    Write-Host "Preparing $PackageId with WinTuner..."
+    $prepared = New-WtWingetPackage @prepare
+    $versionFolder = [string]$prepared.PackageFolder
+    $installerName = [string]$prepared.InstallerFile
+    if (-not (Test-Path -LiteralPath $versionFolder -PathType Container)) { throw "WinTuner did not create the package folder: $versionFolder" }
+    if ([string]::IsNullOrWhiteSpace($installerName)) { throw 'WinTuner did not report an installer file.' }
+
+    $stage = Join-Path $work 'stage'
+    New-Item -ItemType Directory -Path $stage | Out-Null
+    Write-Host 'Copying offline source...'
+    Copy-Item -Path (Join-Path $LayoutPath '*') -Destination $stage -Recurse -Force
+    $setup = Join-Path $stage $installerName
+    if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) {
+        # The layout normally contains the bootstrapper; fall back to the downloaded one.
+        Copy-Item -LiteralPath (Join-Path $versionFolder $installerName) -Destination $setup
+    }
+
+    Write-Host 'Creating .intunewin (this can take a while for large layouts)...'
+    $null = New-IntuneWinPackage -SourcePath $stage -SetupFile $setup -DestinationPath $versionFolder
+    $result = @(Get-ChildItem -LiteralPath $versionFolder -Filter '*.intunewin' -File | Sort-Object LastWriteTime -Descending)
+    if ($result.Count -eq 0) { throw "No .intunewin was created in $versionFolder" }
+    Write-Host "Done: $($result[0].FullName)"
+    Write-Host "Install command (from WinTuner): $($prepared.InstallCommand)"
+    Write-Host "Upload with: Deploy-WtWin32App -PackageId $PackageId -Version $($prepared.Version) -RootPackageFolder '$OutputRoot'"
+    $result[0].FullName
+} finally {
+    Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+}
+"""#
+
         let readme = """
         # Offline Deployment Kit: \(packageId)
 
@@ -76,6 +154,11 @@ enum OfflineKitGenerator {
         1. On a Windows PC with internet: copy \(bootstrapperFileName) next to Build-VSLayout.ps1 and run
            `.\\Build-VSLayout.ps1 -LayoutPath D:\\VSLayout` (admin).
         2. Publish D:\\VSLayout to an internal location (file share, Azure Blob + SAS, or a ConfigMgr distribution point).
+        Option A - one .intunewin that contains the layout (only if it fits Intune's Win32 size limit):
+           `.\\Build-OfflineIntunePackage.ps1 -LayoutPath D:\\VSLayout` (needs PowerShell 7 + `Install-Module WinTuner`),
+           then upload with Deploy-WtWin32App, or from App Package Builder's Intune screen.
+
+        Option B - small package that pulls the layout from a share (usual choice for Visual Studio):
         3. Deploy Install-VSOffline.ps1 with `-LayoutPath <that location>` and use Detect-VS.ps1 as the detection rule.
 
         Workloads: \(workloads.joined(separator: ", ")). Edit the lists in the scripts to change them.
@@ -86,6 +169,7 @@ enum OfflineKitGenerator {
             File(name: "Build-VSLayout.ps1", content: build),
             File(name: "Install-VSOffline.ps1", content: install),
             File(name: "Detect-VS.ps1", content: detect),
+            File(name: "Build-OfflineIntunePackage.ps1", content: intunePackage),
             File(name: "README.md", content: readme),
         ]
     }

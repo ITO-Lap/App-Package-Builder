@@ -4,6 +4,8 @@ struct RootView: View {
     @State private var selection: SidebarSection = .newPackage
     @State private var pendingTemplate: PackageTemplate?
     @State private var showingAgentConnection = false
+    // Held here so the Intune sign-in survives sidebar navigation.
+    @StateObject private var intuneViewModel = IntuneViewModel()
 
     var body: some View {
         NavigationSplitView {
@@ -54,6 +56,7 @@ struct RootView: View {
         case .windowsPackageCatalog: WindowsPackageCatalogView()
         case .winTunerPackager: WinTunerPackagerRootView()
         case .localInstaller: LocalInstallerPackagerView()
+        case .intune: IntuneView(viewModel: intuneViewModel)
         }
     }
 }

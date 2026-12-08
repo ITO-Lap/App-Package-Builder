@@ -25,6 +25,10 @@ INSTALLER_CONTEXT="System"
 INSTALLER_TYPE=""
 LOCALE=""
 INSTALLER_ARGUMENTS=""
+PACKAGE_SCRIPT=0
+WORKER_SCRIPT=""
+WRAP_SOURCE=""
+WRAP_SETUP=""
 PACKAGE_TEMP_DIR=""
 
 log() {
@@ -48,6 +52,7 @@ Usage:
   setup-winget-packager-macos.sh update [--yes]
   setup-winget-packager-macos.sh package --package-id ID [options]
   setup-winget-packager-macos.sh test [--output DIR] [--yes]
+  setup-winget-packager-macos.sh wrap --source DIR --setup FILE --output DIR
 
 Actions:
   check      Read-only environment and dependency diagnostics.
@@ -55,6 +60,7 @@ Actions:
   update     Update the installed WinTuner PowerShell module.
   package    Create an Intune package using New-WtWingetPackage.
   test       Package 7zip.7zip as an explicit proof-of-concept.
+  wrap       Wrap a prepared folder into an .intunewin (used for update packages).
 
 Package options:
   --package-id ID             Exact WinGet identifier, e.g. 7zip.7zip.
@@ -66,6 +72,8 @@ Package options:
                               MsixBundle, Appx, or AppxBundle.
   --locale LOCALE             Optional locale, e.g. en-US.
   --installer-arguments TEXT  Optional silent installer arguments.
+  --package-script            Package a WinGet script (runs winget on the PC)
+                              instead of the installer itself.
   --yes                       Confirm a mutating install/update/test action.
   --json                      Machine-readable output for the check action.
   -h, --help                  Show this help.
@@ -133,6 +141,25 @@ while [ "$#" -gt 0 ]; do
       [ "$#" -ge 2 ] || fail "--installer-arguments requires a value."
       INSTALLER_ARGUMENTS="$2"
       shift 2
+      ;;
+    --source)
+      [ "$#" -ge 2 ] || fail "--source requires a value"
+      WRAP_SOURCE="$2"
+      shift 2
+      ;;
+    --setup)
+      [ "$#" -ge 2 ] || fail "--setup requires a value"
+      WRAP_SETUP="$2"
+      shift 2
+      ;;
+    --worker)
+      [ "$#" -ge 2 ] || fail "--worker requires a value"
+      WORKER_SCRIPT="$2"
+      shift 2
+      ;;
+    --package-script)
+      PACKAGE_SCRIPT=1
+      shift
       ;;
     -h|--help)
       ACTION="help"
@@ -363,6 +390,14 @@ if ($env:BPB_INSTALLER_TYPE) {
     }
 }
 
+if ($env:BPB_PACKAGE_SCRIPT -eq '1') {
+    if ($command.Parameters.ContainsKey('PackageScript')) {
+        $params['PackageScript'] = $true
+    } else {
+        throw 'This WinTuner version does not expose PackageScript.'
+    }
+}
+
 if ($env:BPB_INSTALLER_ARGUMENTS) {
     if ($command.Parameters.ContainsKey('InstallerArguments')) {
         $params['InstallerArguments'] = $env:BPB_INSTALLER_ARGUMENTS
@@ -403,6 +438,7 @@ POWERSHELL
   export BPB_INSTALLER_TYPE="$INSTALLER_TYPE"
   export BPB_LOCALE="$LOCALE"
   export BPB_INSTALLER_ARGUMENTS="$INSTALLER_ARGUMENTS"
+  export BPB_PACKAGE_SCRIPT="$PACKAGE_SCRIPT"
 
   log "Creating package for $PACKAGE_ID..."
   "$pwsh_bin" -NoLogo -NoProfile -NonInteractive -File "$ps_script"
@@ -417,7 +453,32 @@ run_test() {
   package_application
 }
 
+run_wrap() {
+  local pwsh_bin=""
+  pwsh_bin="$(find_pwsh 2>/dev/null || true)"
+  [ -n "$pwsh_bin" ] || fail "PowerShell is missing. Run '$SCRIPT_NAME install --yes' first."
+  has_wintuner "$pwsh_bin" || fail "WinTuner is missing. Run '$SCRIPT_NAME install --yes' first."
+  [ -d "$WRAP_SOURCE" ] || fail "Source folder not found: $WRAP_SOURCE"
+  [ -f "$WRAP_SOURCE/$WRAP_SETUP" ] || fail "Setup file not found in source folder: $WRAP_SETUP"
+  mkdir -p "$OUTPUT_DIR"
+  log "Creating .intunewin from $WRAP_SETUP..."
+  BPB_WRAP_SOURCE="$WRAP_SOURCE" BPB_WRAP_SETUP="$WRAP_SETUP" BPB_WRAP_OUT="$OUTPUT_DIR" \
+    "$pwsh_bin" -NoLogo -NoProfile -NonInteractive -Command \
+    'Import-Module WinTuner -ErrorAction Stop; $r = New-IntuneWinPackage -SourcePath $env:BPB_WRAP_SOURCE -SetupFile $env:BPB_WRAP_SETUP -DestinationPath $env:BPB_WRAP_OUT; if (-not (Get-ChildItem -Path $env:BPB_WRAP_OUT -Filter *.intunewin)) { throw "No .intunewin was produced." }; Write-Host "Created: $((Get-ChildItem -Path $env:BPB_WRAP_OUT -Filter *.intunewin | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName)"'
+}
+
+run_session() {
+  local pwsh_bin=""
+  pwsh_bin="$(find_pwsh 2>/dev/null || true)"
+  [ -n "$pwsh_bin" ] || fail "PowerShell is missing. Run '$SCRIPT_NAME install --yes' first."
+  has_wintuner "$pwsh_bin" || fail "WinTuner is missing. Run '$SCRIPT_NAME install --yes' first."
+  [ -f "$WORKER_SCRIPT" ] || fail "Worker script not found: $WORKER_SCRIPT"
+  exec "$pwsh_bin" -NoLogo -NoProfile -File "$WORKER_SCRIPT"
+}
+
 case "$ACTION" in
+  session) run_session ;;
+  wrap) run_wrap ;;
   help|-h|--help) usage ;;
   check) check_environment ;;
   install) install_dependencies ;;

@@ -7,10 +7,12 @@ final class OfflineKitGeneratorTests: XCTestCase {
     func testKitContents() throws {
         let kit = try XCTUnwrap(OfflineKitGenerator.visualStudioKit(
             packageId: "Microsoft.VisualStudio.Professional", bootstrapperFileName: "vs_Professional.exe", workloads: ws))
-        XCTAssertEqual(kit.map(\.name), ["Build-VSLayout.ps1", "Install-VSOffline.ps1", "Detect-VS.ps1", "README.md"])
+        XCTAssertEqual(kit.map(\.name), ["Build-VSLayout.ps1", "Install-VSOffline.ps1", "Detect-VS.ps1", "Build-OfflineIntunePackage.ps1", "README.md"])
         let all = kit.map(\.content).joined()
         XCTAssertTrue(all.contains("--layout"))
         XCTAssertTrue(all.contains("--noWeb"))
+        XCTAssertTrue(all.contains("PrepareOnly"))
+        XCTAssertTrue(all.contains("New-IntuneWinPackage"))
         XCTAssertTrue(all.contains("Microsoft.VisualStudio.Product.Professional"))
         XCTAssertTrue(all.contains("Microsoft.VisualStudio.Workload.ManagedDesktop"))
     }

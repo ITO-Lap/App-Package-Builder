@@ -53,6 +53,21 @@ struct ResultsPhaseView: View {
                     ))
                 }
 
+                if let update = viewModel.completedUpdate {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Update package: enter these in Intune").font(.caption.bold())
+                        Text("Install command: \(update.installCommand)").font(.caption.monospaced()).textSelection(.enabled)
+                        Text("Uninstall command: \(update.uninstallCommand)").font(.caption.monospaced()).textSelection(.enabled)
+                        Text("Detection: \(update.detectionRecommendation)").font(.caption).textSelection(.enabled)
+                        Text("Device log: \(update.logPath)").font(.caption.monospaced()).textSelection(.enabled)
+                        ForEach(update.warnings, id: \.self) { Label($0, systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange) }
+                    }
+                    .padding(8)
+                    .background(Color.accentColor.opacity(0.06))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .padding(.top, 8)
+                }
+
                 if result.sha256Verified {
                     Text("Package created and hash verified on macOS. Windows installation behavior has not been tested.")
                         .font(.caption)

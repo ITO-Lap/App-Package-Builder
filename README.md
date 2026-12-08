@@ -90,3 +90,9 @@ swift test
 
 Requires a full Xcode install (`XCTest`/`Testing` ship with Xcode, not with
 Command Line Tools alone — `xcode-select -p` must point at `Xcode.app`).
+
+## WinGet Packager: script mode, offline kit, Intune
+
+- **WinGet script mode** (checkbox on the quick-package card / Configure screen) packages WinTuner's `-PackageScript` output, so the PC runs `winget` at install time. Use it for installers WinTuner cannot wrap.
+- **Offline kit** (Visual Studio): includes `Build-OfflineIntunePackage.ps1`, which wraps a layout folder into a `.intunewin` (mind Intune's Win32 size limit). Not validated on a live Windows PC.
+- **Intune screen** (sidebar → Intune): sign in (interactive or app registration), list WinTuner-managed apps, update one from the latest WinGet package (supersedes the old app, keeps assignments) or upload a package already built. Every upload is confirmed first. Tenant/client IDs are remembered on the Mac and can be set later; the client secret is never stored. Not yet verified against a live tenant.

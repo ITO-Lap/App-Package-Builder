@@ -38,11 +38,28 @@ final class WinTunerConfigurationViewModel: ObservableObject {
     @Published var quickCommand: String = ""
     @Published var quickError: String?
     @Published var quickStage: String?
+    /// Quick-package: package WinTuner's WinGet script instead of the installer.
+    @Published var quickPackageScriptMode = false
 
-    private let manifestService: WinGetManifestService
-    private let commandRunner: WinTunerCommandRunning
-    private var packagingTask: Task<Void, Never>?
-    private var isCancelRequested = false
+    // Deployment mode (New Install vs Update Existing App) and its inputs.
+    @Published var deploymentMode: DeploymentMode = .newInstall
+    @Published var updateCurrentVersion = ""
+    @Published var updateTargetVersion = ""
+    @Published var updateExistingIntuneApp = ""
+    @Published var updateInstallIfMissing = true
+    /// Update packages default to a generated winget script; off = wrap the installer as before.
+    @Published var updateScriptMode = true
+    @Published var updateTimeoutMinutes = 30
+    /// Pending review: nothing is built until the user confirms it.
+    @Published var updatePlan: WinGetUpdateArtifacts?
+    @Published var updateSpec: WinGetUpdateSpec?
+    /// Set after a successful update build, for the Results screen.
+    @Published var completedUpdate: WinGetUpdateArtifacts?
+
+    let manifestService: WinGetManifestService
+    let commandRunner: WinTunerCommandRunning
+    var packagingTask: Task<Void, Never>?
+    var isCancelRequested = false
     /// The last silent-arguments value this view model filled in itself, so a
     /// re-resolve (new version/architecture) can refresh it without
     /// overwriting anything the user typed.
@@ -238,6 +255,7 @@ final class WinTunerConfigurationViewModel: ObservableObject {
             }
             do {
                 var config = WinTunerPackageConfiguration.draft(packageId: parsed.packageId)
+                config.packageScriptMode = quickPackageScriptMode
                 if let a = parsed.architecture { config.architecture = a }
                 if let s = parsed.scope { config.context = s }
                 if let l = parsed.locale { config.locale = l }
@@ -264,7 +282,13 @@ final class WinTunerConfigurationViewModel: ObservableObject {
                 if manifest.rawInstallerType.map({ ["zip", "portable", "msstore", "pwa"].contains($0.lowercased()) }) == true {
                     await log("[warn] Installer type \"\(manifest.rawInstallerType ?? "")\" is not a standard MSI/EXE/MSIX; packaging may need manual review.")
                 }
-                if let override = parsed.installerArguments {
+                if config.packageScriptMode {
+                    config.silentInstallerArguments = ""
+                    await log("[info] WinGet script mode: the package runs `winget install` on the PC at install time; the PC needs winget and internet access.")
+                    if BootstrapperInstallerProfile.isVisualStudio(manifest.packageId) {
+                        await log("[warn] winget's own silent switch installs only the Visual Studio core editor (no workloads). Use the offline kit or normal mode for a workload-complete install.")
+                    }
+                } else if let override = parsed.installerArguments {
                     config.silentInstallerArguments = override
                 } else if let profile = BootstrapperInstallerProfile.arguments(forPackageId: manifest.packageId) {
                     config.silentInstallerArguments = profile
@@ -411,6 +435,9 @@ final class WinTunerConfigurationViewModel: ObservableObject {
         quickCommand = ""
         quickError = nil
         quickStage = nil
+        updatePlan = nil
+        updateSpec = nil
+        completedUpdate = nil
         isRunning = false
         loadVersionsError = nil
         resolveManifestError = nil

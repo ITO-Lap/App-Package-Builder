@@ -70,6 +70,9 @@ struct WinTunerPackageConfiguration: Codable, Equatable {
     var locale: String = ""
     var silentInstallerArguments: String = ""
     var outputDirectory: String = "~/Desktop/Packages/Windows"
+    /// Package WinTuner's WinGet *script* (runs `winget install` on the PC)
+    /// instead of the installer itself. For installers WinTuner can't wrap.
+    var packageScriptMode: Bool = false
 
     var downloadOriginalInstaller: Bool = true
     var createIntuneWin: Bool = true

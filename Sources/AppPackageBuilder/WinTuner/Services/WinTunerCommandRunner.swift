@@ -252,6 +252,9 @@ final class WinTunerCommandRunner: WinTunerCommandRunning {
         if !configuration.silentInstallerArguments.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             arguments += ["--installer-arguments", configuration.silentInstallerArguments]
         }
+        if configuration.packageScriptMode {
+            arguments.append("--package-script")
+        }
 
         let output = try await processRunner.run(
             "/bin/bash",
@@ -274,7 +277,7 @@ final class WinTunerCommandRunner: WinTunerCommandRunning {
         var skipInstallerDownload = false
         if output.stdout.contains("BPB_VERSION_FALLBACK=1") {
             log("Requested version \(manifest.version) is no longer published; packaged the latest available version instead.")
-            if configuration.downloadOriginalInstaller {
+            if configuration.downloadOriginalInstaller && !configuration.packageScriptMode {
                 do {
                     effectiveManifest = try await latestManifestProvider(
                         manifest.packageId, configuration.architecture, configuration.installerType.explicitType
@@ -288,7 +291,7 @@ final class WinTunerCommandRunner: WinTunerCommandRunning {
 
         let packageOutputURL = URL(fileURLWithPath: packageOutputDirectory, isDirectory: true)
         let downloadedInstaller: WinGetInstallerDownloadResult?
-        if configuration.downloadOriginalInstaller && !skipInstallerDownload {
+        if configuration.downloadOriginalInstaller && !skipInstallerDownload && !configuration.packageScriptMode {
             downloadedInstaller = try await installerDownloader.downloadInstaller(
                 manifest: effectiveManifest,
                 applicationName: effectiveManifest.expectedOutputName,
@@ -357,5 +360,34 @@ final class WinTunerCommandRunner: WinTunerCommandRunning {
             }
             return $0.path < $1.path
         }
+    }
+}
+
+extension WinTunerCommandRunner: WinTunerWrapping {
+    /// Runs the bridge's `wrap` action and returns the produced `.intunewin`.
+    func wrapIntuneWin(
+        sourceDirectory: URL,
+        setupFile: String,
+        outputDirectory: URL,
+        log: @escaping @Sendable (String) -> Void
+    ) async throws -> URL {
+        let scriptPath = try resolveScriptPath()
+        try FileManager.default.createDirectory(at: outputDirectory, withIntermediateDirectories: true)
+        let output = try await processRunner.run(
+            "/bin/bash",
+            arguments: [scriptPath, "wrap", "--source", sourceDirectory.path, "--setup", setupFile, "--output", outputDirectory.path],
+            currentDirectory: nil,
+            environment: Self.plainTextEnvironment,
+            onOutputLine: Self.plain(log)
+        )
+        guard output.exitCode == 0 else {
+            throw WinTunerCommandRunnerError.commandFailed(exitCode: output.exitCode, stderr: AnsiStripper.strip(output.stderr))
+        }
+        let expected = outputDirectory.appendingPathComponent(
+            (setupFile as NSString).deletingPathExtension + ".intunewin")
+        guard FileManager.default.fileExists(atPath: expected.path) else {
+            throw WinTunerCommandRunnerError.commandFailed(exitCode: 0, stderr: "No .intunewin was produced at \(expected.path).")
+        }
+        return expected
     }
 }

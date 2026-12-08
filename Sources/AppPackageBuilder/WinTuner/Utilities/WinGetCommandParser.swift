@@ -30,7 +30,7 @@ enum WinGetCommandParserError: LocalizedError, Equatable {
         case .empty:
             return "Enter a winget command, e.g. winget install -e --id Microsoft.VisualStudio.Professional"
         case .unsupportedVerb(let verb):
-            return "Only \"winget install\" and \"winget download\" commands are supported (got \"\(verb)\")."
+            return "Only \"winget install\", \"winget upgrade\" and \"winget download\" commands are supported (got \"\(verb)\")."
         case .unterminatedQuote:
             return "The command has an unterminated quote."
         case .missingId:
@@ -66,7 +66,7 @@ enum WinGetCommandParser {
         }
         guard let verb = tokens.first else { throw WinGetCommandParserError.empty }
         switch verb.lowercased() {
-        case "install", "add", "download":
+        case "install", "add", "download", "upgrade", "update":
             tokens.removeFirst()
         default:
             throw WinGetCommandParserError.unsupportedVerb(verb)
