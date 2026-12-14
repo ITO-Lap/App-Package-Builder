@@ -3,7 +3,7 @@ import SwiftUI
 enum SidebarSection: String, CaseIterable, Identifiable {
     case overview, newPackage, buildHistory, templates, signing, managedSettings, settings
     case winGetCatalog, newWindowsPackage, windowsBuildJobs, windowsPackageCatalog
-    case winTunerPackager, localInstaller, intune
+    case winTunerPackager, localInstaller, intune, mdmAILogReader
 
     var id: String { rawValue }
 
@@ -23,6 +23,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
         case .winTunerPackager: return "WinGet Packager (Local)"
         case .localInstaller: return "Win APP"
         case .intune: return "Intune"
+        case .mdmAILogReader: return "MDM AI Log Reader"
         }
     }
 
@@ -42,6 +43,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
         case .winTunerPackager: return "Package via PowerShell + WinTuner"
         case .localInstaller: return "Browse .msi / .exe → .intunewin"
         case .intune: return "Upload & update apps via WinTuner"
+        case .mdmAILogReader: return "Explain endpoint-management logs"
         }
     }
 
@@ -61,6 +63,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
         case .winTunerPackager: return "terminal.fill"
         case .localInstaller: return "doc.badge.gearshape.fill"
         case .intune: return "icloud.and.arrow.up.fill"
+        case .mdmAILogReader: return "doc.text.magnifyingglass"
         }
     }
 
@@ -68,7 +71,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
     static let deploymentGroup: [SidebarSection] = [.managedSettings]
     static let systemGroup: [SidebarSection] = [.settings]
     static let windowsPackagingGroup: [SidebarSection] = [.winGetCatalog, .newWindowsPackage, .windowsBuildJobs]
-    static let winTunerPackagerGroup: [SidebarSection] = [.localInstaller, .winTunerPackager, .intune]
+    static let winTunerPackagerGroup: [SidebarSection] = [.localInstaller, .winTunerPackager, .intune, .mdmAILogReader]
 }
 
 struct SidebarView: View {
@@ -77,15 +80,7 @@ struct SidebarView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(AppTheme.accentGradient)
-                    Image(systemName: "shippingbox.fill")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(.white)
-                }
-                .frame(width: 38, height: 38)
-                .shadow(color: AppTheme.accent.opacity(0.35), radius: 6, y: 2)
+                AppLogoMark(size: 38)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("APP PACKAGE BUILDER")
@@ -121,14 +116,7 @@ struct SidebarView: View {
 
             Divider()
             HStack(spacing: 10) {
-                Circle()
-                    .fill(AppTheme.accent.opacity(0.15))
-                    .frame(width: 28, height: 28)
-                    .overlay {
-                        Image(systemName: "checkmark.seal.fill")
-                            .font(.system(size: 13))
-                            .foregroundStyle(AppTheme.accent)
-                    }
+                AppLogoMark(size: 28)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("App Package Builder")
                         .font(.caption.weight(.semibold))
@@ -148,7 +136,45 @@ struct SidebarView: View {
 
     @ViewBuilder
     private func row(for section: SidebarSection) -> some View {
-        Label {
+        SidebarRowLabel(section: section, isSelected: selection == section)
+        .tag(section)
+        .contentShape(Rectangle())
+        .pointerCursor()
+        .accessibilityLabel(section.title)
+        .accessibilityHint(section.subtitle)
+    }
+}
+
+
+/// One sidebar row: an icon tile that fills with the theme gradient when the
+/// row is selected, and lifts and bounces its symbol when the pointer is over it.
+private struct SidebarRowLabel: View {
+    let section: SidebarSection
+    let isSelected: Bool
+
+    @State private var hovering = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var tint: Color {
+        SidebarSection.windowsPackagingGroup.contains(section) ? AppTheme.accent
+            : SidebarSection.winTunerPackagerGroup.contains(section) ? AppTheme.accentSecondary
+            : AppTheme.accent
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: section.systemImage)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(isSelected ? Color.white : tint)
+                .frame(width: 28, height: 28)
+                .background {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(isSelected ? AnyShapeStyle(AppTheme.accentGradient) : AnyShapeStyle(tint.opacity(hovering ? 0.24 : 0.12)))
+                }
+                .shadow(color: tint.opacity(isSelected || hovering ? 0.35 : 0), radius: 6, y: 2)
+                .scaleEffect(hovering ? 1.08 : 1)
+                .symbolEffect(.bounce, options: .speed(1.3), value: reduceMotion ? false : hovering)
+
             VStack(alignment: .leading, spacing: 2) {
                 Text(section.title)
                     .font(.system(size: 13, weight: .medium))
@@ -158,17 +184,10 @@ struct SidebarView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
-        } icon: {
-            Image(systemName: section.systemImage)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(
-                    SidebarSection.windowsPackagingGroup.contains(section) ? AppTheme.accent
-                        : SidebarSection.winTunerPackagerGroup.contains(section) ? AppTheme.accentSecondary
-                        : .secondary
-                )
         }
-        .tag(section)
-        .accessibilityLabel(section.title)
-        .accessibilityHint(section.subtitle)
+        .padding(.vertical, 2)
+        .onHover { hovering = $0 }
+        .animation(.spring(response: 0.28, dampingFraction: 0.7), value: hovering)
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: isSelected)
     }
 }

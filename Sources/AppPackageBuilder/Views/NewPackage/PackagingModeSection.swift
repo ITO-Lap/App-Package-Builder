@@ -38,7 +38,7 @@ struct PackagingModeSection: View {
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(isSelected ? Color.blue : Color.secondary.opacity(0.3), lineWidth: isSelected ? 2 : 1))
             .clipShape(RoundedRectangle(cornerRadius: 10))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.interactivePlain)
         .accessibilityLabel(mode.displayName)
         .accessibilityHint(mode.explanation)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])

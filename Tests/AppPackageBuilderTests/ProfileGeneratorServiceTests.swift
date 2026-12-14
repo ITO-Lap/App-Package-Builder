@@ -20,14 +20,14 @@ final class ProfileGeneratorServiceTests: XCTestCase {
     // MARK: - PPPC generation
 
     func testGeneratesValidPPPCPayload() throws {
-        let entries = [PPPCEntry(service: .camera, decision: .allow), PPPCEntry(service: .microphone, decision: .deny)]
+        let entries = [PPPCEntry(service: .accessibility, decision: .allow), PPPCEntry(service: .microphone, decision: .deny)]
         let payload = try generator.generatePPPCPayload(app: signedApp(), entries: entries, payloadIdentifierPrefix: "com.AKVERMA.example")
 
         XCTAssertEqual(payload["PayloadType"] as? String, "com.apple.TCC.configuration-profile-policy")
         let services = try XCTUnwrap(payload["Services"] as? [String: [[String: Any]]])
-        let cameraRules = try XCTUnwrap(services["Camera"])
-        XCTAssertEqual(cameraRules.first?["Allowed"] as? Bool, true)
-        XCTAssertEqual(cameraRules.first?["Identifier"] as? String, "com.example.app")
+        let accessibilityRules = try XCTUnwrap(services["Accessibility"])
+        XCTAssertEqual(accessibilityRules.first?["Allowed"] as? Bool, true)
+        XCTAssertEqual(accessibilityRules.first?["Identifier"] as? String, "com.example.app")
         let micRules = try XCTUnwrap(services["Microphone"])
         XCTAssertEqual(micRules.first?["Allowed"] as? Bool, false)
     }
@@ -47,7 +47,7 @@ final class ProfileGeneratorServiceTests: XCTestCase {
     // MARK: - Missing Bundle ID / Team ID
 
     func testPPPCMissingBundleIdentifierThrows() {
-        let entries = [PPPCEntry(service: .camera, decision: .allow)]
+        let entries = [PPPCEntry(service: .accessibility, decision: .allow)]
         XCTAssertThrowsError(try generator.generatePPPCPayload(app: signedApp(bundleID: nil), entries: entries, payloadIdentifierPrefix: "x")) { error in
             guard case ProfileGeneratorError.missingBundleIdentifier = error else {
                 return XCTFail("expected missingBundleIdentifier, got \(error)")
@@ -56,7 +56,7 @@ final class ProfileGeneratorServiceTests: XCTestCase {
     }
 
     func testPPPCMissingCodeRequirementThrows() {
-        let entries = [PPPCEntry(service: .camera, decision: .allow)]
+        let entries = [PPPCEntry(service: .accessibility, decision: .allow)]
         XCTAssertThrowsError(try generator.generatePPPCPayload(app: signedApp(codeReq: nil), entries: entries, payloadIdentifierPrefix: "x")) { error in
             guard case ProfileGeneratorError.missingCodeRequirement = error else {
                 return XCTFail("expected missingCodeRequirement, got \(error)")
@@ -170,7 +170,7 @@ final class ProfileGeneratorServiceTests: XCTestCase {
     // MARK: - Combined profile export
 
     func testCombinedMobileconfigContainsAllPayloads() throws {
-        let pppc = try generator.generatePPPCPayload(app: signedApp(), entries: [PPPCEntry(service: .camera, decision: .allow)], payloadIdentifierPrefix: "com.AKVERMA.example")
+        let pppc = try generator.generatePPPCPayload(app: signedApp(), entries: [PPPCEntry(service: .accessibility, decision: .allow)], payloadIdentifierPrefix: "com.AKVERMA.example")
         let notifications = try generator.generateNotificationsPayload(app: signedApp(), settings: NotificationSettings(), payloadIdentifierPrefix: "com.AKVERMA.example")
 
         let combined = try generator.combineIntoMobileconfig(payloads: [pppc, notifications], organizationIdentifier: "com.AKVERMA.example.managedsettings", displayName: "Test Profile")

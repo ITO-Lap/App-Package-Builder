@@ -177,7 +177,7 @@ struct WinTunerPackagerRootView: View {
                 .foregroundStyle(isActive ? Color(red: 0.0, green: 0.64, blue: 0.56) : .secondary)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.interactivePlain)
         .disabled(!canNavigate)
         .onHover { inside in
             if canNavigate && inside { NSCursor.pointingHand.push() } else { NSCursor.pop() }

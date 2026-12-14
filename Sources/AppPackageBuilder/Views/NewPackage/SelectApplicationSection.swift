@@ -42,7 +42,7 @@ struct SelectApplicationSection: View {
                     } label: {
                         Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.interactivePlain)
                     .accessibilityLabel("Clear search")
                 }
             }
@@ -64,7 +64,7 @@ struct SelectApplicationSection: View {
                     Text(message).font(.caption)
                     Spacer()
                     Button("Retry") { viewModel.search() }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.interactivePlain)
                         .font(.caption.bold())
                         .foregroundStyle(.blue)
                 }
@@ -96,7 +96,7 @@ struct SelectApplicationSection: View {
                             .padding(8)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.interactivePlain)
                         .background(
                             viewModel.highlightedResultIndex == index
                                 ? Color.blue.opacity(0.15)

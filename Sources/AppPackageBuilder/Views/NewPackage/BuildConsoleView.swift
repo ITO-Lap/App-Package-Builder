@@ -10,7 +10,7 @@ struct BuildConsoleView: View {
                 Text("Build Console").font(.headline)
                 Spacer()
                 Button("Clear") { logService.clear() }
-                    .buttonStyle(.plain).font(.caption)
+                    .buttonStyle(.interactivePlain).font(.caption)
                 Button {
                     let pasteboard = NSPasteboard.general
                     pasteboard.clearContents()
@@ -18,9 +18,9 @@ struct BuildConsoleView: View {
                 } label: {
                     Text("Copy")
                 }
-                .buttonStyle(.plain).font(.caption)
+                .buttonStyle(.interactivePlain).font(.caption)
                 Button("Export Log…") { exportLog() }
-                    .buttonStyle(.plain).font(.caption)
+                    .buttonStyle(.interactivePlain).font(.caption)
             }
 
             ScrollView {
@@ -49,7 +49,7 @@ struct BuildConsoleView: View {
             .accessibilityLabel("Build console output")
 
             Button("Reveal Output in Finder") { revealOutput() }
-                .buttonStyle(.plain)
+                .buttonStyle(.interactivePlain)
                 .font(.caption)
         }
         .padding(16)

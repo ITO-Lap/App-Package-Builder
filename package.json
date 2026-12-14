@@ -8,6 +8,7 @@
   "scripts": {
     "dev:web": "npm --workspace @app-guardian/web run dev",
     "build:web": "npm --workspace @app-guardian/web run build",
-    "typecheck": "npm --workspace @app-guardian/web run typecheck && npm --workspace @app-guardian/api run typecheck"
+    "typecheck": "npm --workspace @app-guardian/web run typecheck && npm --workspace @app-guardian/api run typecheck",
+    "test:log-reader": "node --experimental-strip-types --test apps/web/src/logReader/analysis.test.ts"
   }
 }

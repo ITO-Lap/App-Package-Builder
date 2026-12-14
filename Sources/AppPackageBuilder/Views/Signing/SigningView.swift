@@ -25,7 +25,7 @@ struct SigningView: View {
                             .padding(.vertical, 2)
                         }
                     }
-                    Button("Refresh") { viewModel.reload() }.buttonStyle(.bordered)
+                    Button("Refresh") { viewModel.reload() }.buttonStyle(.interactive)
                 }
 
                 SectionCard(title: "Tooling") {

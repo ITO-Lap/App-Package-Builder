@@ -42,7 +42,7 @@ struct ExportStep: View {
             // real reason (surfaced via `exportPhase`) rather than a fake
             // success if an artifact isn't actually available yet.
             Button("Export") { viewModel.runExport() }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.interactiveProminent)
 
             RemoteJobPhaseView(phase: viewModel.exportPhase)
 

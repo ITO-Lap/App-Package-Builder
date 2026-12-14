@@ -78,6 +78,8 @@ npm run typecheck
 
 The portal has no demo mode or seeded inventory. It requests `/api/v1/apps` and `/api/v1/dashboard/summary` on startup and refreshes live data periodically; failed requests show an explicit error and never fall back to local examples. Configure the API URL in Settings or use `VITE_API_BASE_URL` as the initial value. The macOS package includes a launchable SwiftUI inventory agent, API client, and read-only scanner. The API server runtime, device enrollment flow, XPC helper, and update/install workflow are not implemented yet.
 
+The portal's **MDM AI Log Reader** runs local pattern-based log analysis in a Web Worker, without uploading or retaining logs. It accepts supported text formats and bounded ZIPs; ETL must first be converted to text/CSV. The local assistant is not connected to a generative AI provider. Authenticated upload/status/result/export/chat routes are specified in `api/openapi.yaml` but need an API server implementation. See [docs/MDM-AI-LOG-READER.md](docs/MDM-AI-LOG-READER.md) for privacy, limits, samples, and parser extension guidance.
+
 Launch the macOS agent during development with `swift run --package-path apps/mac-agent AppGuardianAgent`. For browser-to-agent launching, install the URL-registered app bundle with `bash apps/mac-agent/scripts/build-app.sh --install`; the AKV Studio workspace card opens it through `appguardian://open`. Configure the endpoint under agent Settings; its health check and inventory routes are defined in [api/openapi.yaml](api/openapi.yaml). Run `swift test --package-path apps/mac-agent` for scanner and API client tests. It scans `/Applications` and the current user's `~/Applications` only and never performs install or update actions.
 
 See [docs/APP-GUARDIAN-ARCHITECTURE.md](docs/APP-GUARDIAN-ARCHITECTURE.md), [docs/ENDPOINT-CENTRAL.md](docs/ENDPOINT-CENTRAL.md), [database/migrations/001_initial_schema.sql](database/migrations/001_initial_schema.sql), and [api/openapi.yaml](api/openapi.yaml). Signing and notarization values are placeholders; no production identity, update source, or credential is included.
@@ -96,3 +98,20 @@ Command Line Tools alone — `xcode-select -p` must point at `Xcode.app`).
 - **WinGet script mode** (checkbox on the quick-package card / Configure screen) packages WinTuner's `-PackageScript` output, so the PC runs `winget` at install time. Use it for installers WinTuner cannot wrap.
 - **Offline kit** (Visual Studio): includes `Build-OfflineIntunePackage.ps1`, which wraps a layout folder into a `.intunewin` (mind Intune's Win32 size limit). Not validated on a live Windows PC.
 - **Intune screen** (sidebar → Intune): sign in (interactive or app registration), list WinTuner-managed apps, update one from the latest WinGet package (supersedes the old app, keeps assignments) or upload a package already built. Every upload is confirmed first. Tenant/client IDs are remembered on the Mac and can be set later; the client secret is never stored. Not yet verified against a live tenant.
+
+## Managed Settings (macOS profiles)
+
+The Managed Settings screen builds PPPC, notification, app-update, extension, login-item and custom-preference profiles from a real app's signature. Nothing is deployed automatically; profiles are written to disk for review. These tabs and tools were added after the original module and have not yet been run against a live MDM tenant:
+
+- **Privacy (PPPC)**: per-service decisions limited to what a profile can actually do (Camera and Microphone are deny-only; Screen Recording and Input Monitoring can be denied or left for standard users to approve). Presets use evidence from the app's Info.plist usage keys and sandbox entitlements.
+- **Compliance**: scores each grant by risk and maps it to CIS, NIST 800-53, SOC 2, GLBA and NAIC references (orientation only, review with compliance). Business justifications are written by you, never generated.
+- **AI Assistant**: evidence-based recommendations, plain-English change requests, a troubleshooting copilot, `tccd` log telemetry, update-impact summaries and an audit log. Off until enabled with an API key in the Keychain. Prompts are redacted and previewable; every suggestion needs your Accept.
+- **Drift & Updates**: save a baseline, then compare a newer app version to see what would break.
+- **Review & Export**: profile linter, export for Jamf Pro, Kandji, Intune, Workspace ONE UEM and a GitOps bundle (with an `open-pr.sh` you run yourself), and signing of a `.mobileconfig` with a keychain identity.
+- **Fleet Baseline** (header button): scan a folder of apps and export a CSV and Markdown baseline with suggested PPPC rules per app.
+
+Run `swift build` and `swift test` before relying on any of it.
+
+## MDM AI Log Reader
+
+The native sidebar includes **MDM AI Log Reader** for local analysis of Windows and macOS management logs. It accepts LOG, TXT, JSON, XML, and CSV files (ZIP must be extracted; ETL must be converted), enforces per-file and aggregate limits, and never executes imported content. Findings include evidence line numbers, local explanations, and recommended checks. Optional Anthropic explanation uses the existing Keychain AI configuration only after showing a redacted prompt for confirmation. See [docs/MDM-AI-LOG-READER.md](docs/MDM-AI-LOG-READER.md) for privacy, source coverage, and parser extension details.

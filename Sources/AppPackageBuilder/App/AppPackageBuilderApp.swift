@@ -14,6 +14,8 @@ enum ActiveJobs {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var activationObserver: NSObjectProtocol?
+
     /// Quitting (including the red window button) while a package build runs
     /// would silently kill it, so ask first.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -36,6 +38,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
         showMainWindow()
+        CursorAssist.install()
+
+        // A bare executable run with `swift run` does not always receive the
+        // Dock's "reopen" event for a minimized window. Becoming active is the
+        // one signal that always arrives when the Dock icon is clicked, so
+        // restore a minimized window then as well.
+        activationObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.restoreMinimizedWindow()
+        }
+
         if !problems.isEmpty {
             DispatchQueue.main.async { AppEnvironment.presentStartupProblems(problems) }
         }
@@ -57,8 +73,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// The app's user-facing windows — excludes panels, menus, popovers and
     /// SwiftUI's internal helper windows that also live in `NSApp.windows`.
+    /// A minimized window is included even when `canBecomeMain` reports false
+    /// for it, which would otherwise hide exactly the window we need to restore.
     private static var mainWindows: [NSWindow] {
-        NSApp.windows.filter { $0.canBecomeMain && !($0 is NSPanel) && $0.styleMask.contains(.titled) }
+        NSApp.windows.filter { window in
+            !(window is NSPanel)
+                && window.styleMask.contains(.titled)
+                && window.contentView != nil
+                && (window.canBecomeMain || window.isMiniaturized)
+        }
+    }
+
+    /// Restores a minimized main window without re-activating the app, so it
+    /// is safe to call from the activation notification.
+    func restoreMinimizedWindow() {
+        guard let window = Self.mainWindows.first(where: { $0.isMiniaturized }) else { return }
+        window.deminiaturize(nil)
+        window.makeKeyAndOrderFront(nil)
     }
 
     /// Bring the main window back, deminiaturizing it if it was minimized.
@@ -66,7 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// was leaving it stranded off-screen.)
     @objc func showMainWindow() {
         NSApp.activate(ignoringOtherApps: true)
-        guard let window = Self.mainWindows.first else { return }
+        guard let window = Self.mainWindows.first(where: { $0.isMiniaturized }) ?? Self.mainWindows.first else { return }
         if window.isMiniaturized { window.deminiaturize(nil) }
         window.makeKeyAndOrderFront(nil)
     }
@@ -76,6 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct AppPackageBuilderApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var settings = SettingsStore()
+    @AppStorage("appTheme") private var themeRaw = ThemeChoice.aurora.rawValue
 
     var body: some Scene {
         WindowGroup {
@@ -83,26 +115,40 @@ struct AppPackageBuilderApp: App {
                 .environmentObject(settings)
                 .frame(minWidth: 1080, minHeight: 700)
                 .tint(AppTheme.accent)
-                // The "modern AI" theme is a light design (vibrant accent on
-                // a light surface); force light appearance so it doesn't
-                // flip to the system dark controlBackgroundColor/etc.
-                .preferredColorScheme(.light)
+                // Aurora, Ocean and Sunset are light designs; Midnight is dark.
+                // The scheme is forced so the app does not follow the system.
+                .preferredColorScheme((ThemeChoice(rawValue: themeRaw) ?? .aurora).colorScheme)
         }
         .windowResizability(.contentSize)
+
+        Window("\(AppInfo.name) Help", id: "help") {
+            HelpView()
+                .environmentObject(settings)
+                .tint(AppTheme.accent)
+        }
         .commands {
             CommandGroup(replacing: .newItem) { }
             CommandGroup(replacing: .appInfo) {
                 Button("About App Package Builder") {
                     NSApp.orderFrontStandardAboutPanel(options: [
-                        .credits: NSAttributedString(string: "Developed by Avinash Kumar Verma"),
+                        .credits: NSAttributedString(string: "Developed by \(AppInfo.developer)\n\(AppInfo.developerEmail)"),
                     ])
                 }
             }
+            CommandGroup(replacing: .help) { HelpMenuButton() }
             CommandGroup(before: .windowList) {
                 Button("Show Main Window") { appDelegate.showMainWindow() }
                     .keyboardShortcut("0", modifiers: .command)
                 Divider()
             }
         }
+    }
+}
+
+private struct HelpMenuButton: View {
+    @Environment(\.openWindow) private var openWindow
+    var body: some View {
+        Button("\(AppInfo.name) Help & User Guide") { openWindow(id: "help") }
+            .keyboardShortcut("?", modifiers: .command)
     }
 }

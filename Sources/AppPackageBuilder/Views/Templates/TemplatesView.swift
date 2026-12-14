@@ -23,12 +23,12 @@ struct TemplatesView: View {
                         Button("Use in New Package") {
                             NotificationCenter.default.post(name: .applyTemplate, object: template)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.interactive)
                         if !viewModel.isBuiltIn(template) {
                             Button(role: .destructive) { viewModel.remove(template) } label: {
                                 Image(systemName: "trash")
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.interactivePlain)
                         }
                     }
                     .padding(14)

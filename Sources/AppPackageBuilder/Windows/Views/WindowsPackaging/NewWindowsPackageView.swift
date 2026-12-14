@@ -21,7 +21,7 @@ struct NewWindowsPackageView: View {
                 Text(viewModel.currentStep.title).font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("Next", action: viewModel.goNext)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.interactiveProminent)
                     .disabled(viewModel.currentStep == .export || !viewModel.canAdvance(from: viewModel.currentStep))
             }
         }

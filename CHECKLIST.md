@@ -76,4 +76,7 @@ report, comparators, validators (see Tests/). VM-based preflight testing:
 not started, and not claimed to work.
 
 ## Phase 10 — AI assistant
-⬜ Not started
+🟡 Managed Settings has an opt-in AI Assistant tab (PPPC recommendations,
+plain-English change requests, troubleshooting, update-impact summaries,
+audit log). Written but not yet compiled or run against the live API; the
+rest of the app has no AI features.

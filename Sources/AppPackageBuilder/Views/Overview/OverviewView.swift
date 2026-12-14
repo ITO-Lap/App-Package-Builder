@@ -46,7 +46,7 @@ struct OverviewView: View {
             .frame(maxWidth: 1240, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(AppBackground())
         .onAppear { historyViewModel.reload() }
     }
 

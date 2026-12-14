@@ -98,7 +98,7 @@ struct WindowsAutoPackageView: View {
             }
             Button("Create Package") {
                 Task { await service.run(detail: detail, version: detail.latestVersion, target: target, architecture: architecture, customExportName: customExportName) }
-            }.buttonStyle(.borderedProminent).disabled(isRunning)
+            }.buttonStyle(.interactiveProminent).disabled(isRunning)
         }
     }
 
@@ -119,7 +119,7 @@ struct WindowsAutoPackageView: View {
                         Button("Configure Agent") {
                             NotificationCenter.default.post(name: .showAgentConnection, object: nil)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.interactive)
                     }
                 }
             case .completed:

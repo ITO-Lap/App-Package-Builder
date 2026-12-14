@@ -2,6 +2,10 @@ import SwiftUI
 
 struct RootView: View {
     @State private var selection: SidebarSection = .newPackage
+    /// Changing the theme rebuilds the visible screen so every colour updates.
+    /// Long-running job state lives in the view models held on this view, so a
+    /// rebuild does not interrupt them.
+    @AppStorage("appTheme") private var themeRaw = ThemeChoice.aurora.rawValue
     @State private var pendingTemplate: PackageTemplate?
     @State private var showingAgentConnection = false
     // Held here so the Intune sign-in survives sidebar navigation.
@@ -26,6 +30,10 @@ struct RootView: View {
         } detail: {
             detailView
                 .navigationSplitViewColumnWidth(min: 700, ideal: 1000)
+        }
+        .id(themeRaw)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) { LinkedInToolbarButton() }
         }
         // Captured here, not inside `NewPackageView`, because "Use in New
         // Package" is clicked from the Templates tab — `NewPackageView`
@@ -79,7 +87,11 @@ struct RootView: View {
         case .windowsPackageCatalog: WindowsPackageCatalogView()
         case .winTunerPackager: WinTunerPackagerRootView(configurationViewModel: winTunerViewModel)
         case .localInstaller: LocalInstallerPackagerView(vm: localInstallerViewModel)
-        case .intune: IntuneView(viewModel: intuneViewModel)
+        case .intune:
+            AccessGateView(title: "Intune", onCancel: { selection = .overview }) {
+                IntuneView(viewModel: intuneViewModel)
+            }
+        case .mdmAILogReader: MDMAILogReaderView()
         }
     }
 }

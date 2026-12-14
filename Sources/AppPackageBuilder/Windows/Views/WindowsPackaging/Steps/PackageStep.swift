@@ -18,7 +18,7 @@ struct PackageStep: View {
 
             if viewModel.packageJob == nil {
                 Button("Start Packaging") { viewModel.startPackaging() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.interactiveProminent)
             } else {
                 RemoteJobPhaseView(phase: viewModel.packagePhase, onRetry: { viewModel.startPackaging() })
             }

@@ -18,7 +18,7 @@ struct ManagedSettingsCustomPreferencesTab: View {
                 } label: {
                     Label("Add Custom Preference", systemImage: "plus.circle")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.interactive)
             }
         }
     }
@@ -46,7 +46,7 @@ struct ManagedSettingsCustomPreferencesTab: View {
                 } label: {
                     Image(systemName: "trash")
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.interactivePlain)
             }
             TextField(valuePlaceholder(for: entry.wrappedValue.type), text: entry.stringValue)
                 .textFieldStyle(.roundedBorder)

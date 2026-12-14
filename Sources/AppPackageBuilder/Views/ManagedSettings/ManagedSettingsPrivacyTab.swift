@@ -13,6 +13,7 @@ struct ManagedSettingsPrivacyTab: View {
                         factRow("Team ID", app.teamIdentifier ?? "unsigned / no team")
                         factRow("Executable Path", app.executablePath ?? "unavailable")
                         factRow("Code Requirement", app.codeRequirement ?? "unavailable")
+                        factRow("Declared Usage", app.declaredPrivacyServices.isEmpty ? "none declared in Info.plist" : app.declaredPrivacyServices.map(\.displayName).joined(separator: ", "))
                         if app.codeRequirement == nil {
                             Text("PPPC generation is blocked until a code requirement can be extracted — this application may be unsigned.")
                                 .font(.caption).foregroundStyle(.red)
@@ -25,10 +26,10 @@ struct ManagedSettingsPrivacyTab: View {
                 HStack {
                     ForEach(PPPCPreset.allCases) { preset in
                         Button(preset.rawValue) { viewModel.applyPPPCPreset(preset) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.interactive)
                     }
                 }
-                Text("Presets fill in decisions below for you to review before export — nothing is exported until you use Review & Export.")
+                Text("Recommended denies personal-data services the app does not declare. Minimal Prompts allows only declared services and lets users approve Screen Recording and Input Monitoring. Neither silently grants Full Disk Access or Accessibility. Review before export — nothing is exported until you use Review & Export.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -66,19 +67,20 @@ struct ManagedSettingsPrivacyTab: View {
         ManagedControlCard(
             name: service.displayName,
             currentSelection: entry.wrappedValue.decision?.rawValue ?? "Not configured",
-            explanation: service.explanation,
+            explanation: ([service.explanation] + [service.capability.note].compactMap { $0 }).joined(separator: " "),
             payloadType: "com.apple.TCC.configuration-profile-policy",
             macOSCompatibility: "macOS 10.14+",
             isRequired: false,
-            status: hasConflict ? .conflict : .requiresMDM,
+            status: hasConflict ? .conflict : service.capability.badge,
             trailing: {
                 Picker("", selection: entry.decision) {
                     Text("Not configured").tag(PPPCDecision?.none)
-                    Text("Allow").tag(PPPCDecision?.some(.allow))
-                    Text("Deny").tag(PPPCDecision?.some(.deny))
+                    ForEach(service.capability.supportedDecisions, id: \.self) { decision in
+                        Text(decision.rawValue).tag(PPPCDecision?.some(decision))
+                    }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 260)
+                .frame(width: service.capability == .denyOrStandardUserApprove ? 360 : 260)
                 .labelsHidden()
             }
         )

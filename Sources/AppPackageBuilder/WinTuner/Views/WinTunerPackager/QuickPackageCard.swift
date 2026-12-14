@@ -54,7 +54,7 @@ struct QuickPackageCard: View {
                     Text(viewModel.quickStage ?? "Working…").font(.caption).foregroundStyle(.secondary)
                 } else {
                     Button(isUpdate && viewModel.updateScriptMode ? "Prepare Update Package" : "Pull, Download & Package") { viewModel.beginQuickAction() }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.interactiveProminent)
                         .disabled(viewModel.quickCommand.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || viewModel.updatePlan != nil)
                 }
                 Spacer()
@@ -155,7 +155,7 @@ struct UpdateReviewPanel: View {
                     .frame(height: 180)
             }
             HStack {
-                Button("Build .intunewin", action: onBuild).buttonStyle(.borderedProminent).disabled(isRunning)
+                Button("Build .intunewin", action: onBuild).buttonStyle(.interactiveProminent).disabled(isRunning)
                 Button("Cancel", role: .cancel, action: onCancel).disabled(isRunning)
                 if isRunning { ProgressView().controlSize(.small) }
             }

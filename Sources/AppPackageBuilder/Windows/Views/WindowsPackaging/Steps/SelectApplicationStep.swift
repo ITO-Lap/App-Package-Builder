@@ -55,7 +55,7 @@ struct SelectApplicationStep: View {
                     .background(.background.secondary)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.interactivePlain)
             }
         }
     }

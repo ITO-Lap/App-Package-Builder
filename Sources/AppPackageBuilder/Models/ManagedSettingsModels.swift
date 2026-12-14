@@ -15,6 +15,14 @@ struct AppSignatureInfo: Codable, Equatable {
     let executablePath: String?
     let isSigned: Bool
     let isNotarized: Bool
+    /// Privacy-sensitive services the app declares in its Info.plist via
+    /// `NS*UsageDescription` keys, plus sandbox entitlements for the same services. This is the evidence the Recommended and
+    /// Minimal Prompts presets use; services with no usage-description key
+    /// (Accessibility, Full Disk Access, Screen Recording...) can never
+    /// appear here, so absence is not proof the app does not use them.
+    var declaredPrivacyServices: [PPPCService] = []
+    /// `CFBundleShortVersionString`, used to label drift comparisons.
+    var shortVersion: String? = nil
 }
 
 enum SettingStatus: String, Codable, CaseIterable {
@@ -110,11 +118,76 @@ enum PPPCService: String, CaseIterable, Codable, Identifiable {
     /// application identifier/requirement (`AEReceiverIdentifier` /
     /// `AEReceiverCodeRequirement`) rather than a bare Allow/Deny.
     var requiresTarget: Bool { self == .appleEvents }
+
+    /// What a configuration profile can actually do for this service. macOS
+    /// ignores or rejects some decisions regardless of what the profile says,
+    /// so the UI and generator only offer the ones that take effect.
+    /// Verify against Apple's PPPC payload reference when macOS changes.
+    var capability: PPPCCapability {
+        switch self {
+        case .camera, .microphone:
+            return .denyOnly
+        case .screenRecording, .inputMonitoring:
+            return .denyOrStandardUserApprove
+        default:
+            return .allowOrDeny
+        }
+    }
+
+    /// Info.plist keys through which an app declares it uses this service.
+    var usageDescriptionKeys: [String] {
+        switch self {
+        case .camera: return ["NSCameraUsageDescription"]
+        case .microphone: return ["NSMicrophoneUsageDescription"]
+        case .bluetooth: return ["NSBluetoothAlwaysUsageDescription", "NSBluetoothPeripheralUsageDescription"]
+        case .calendar: return ["NSCalendarsUsageDescription", "NSCalendarsFullAccessUsageDescription"]
+        case .contacts: return ["NSContactsUsageDescription"]
+        case .photos: return ["NSPhotoLibraryUsageDescription"]
+        case .appleEvents: return ["NSAppleEventsUsageDescription"]
+        case .desktopFolder: return ["NSDesktopFolderUsageDescription"]
+        case .documentsFolder: return ["NSDocumentsFolderUsageDescription"]
+        case .downloadsFolder: return ["NSDownloadsFolderUsageDescription"]
+        case .networkVolumes: return ["NSNetworkVolumesUsageDescription"]
+        case .removableVolumes: return ["NSRemovableVolumesUsageDescription"]
+        case .accessibility, .fullDiskAccess, .screenRecording, .inputMonitoring, .administratorFiles:
+            return []
+        }
+    }
 }
 
 enum PPPCDecision: String, Codable, CaseIterable {
     case allow = "Allow"
     case deny = "Deny"
+    /// Emits `Authorization = AllowStandardUserToApprove`: a standard (non-admin)
+    /// user may approve the prompt, but nothing is granted silently.
+    case allowStandardUserToApprove = "Let User Approve"
+}
+
+enum PPPCCapability: Equatable {
+    case allowOrDeny
+    case denyOnly
+    case denyOrStandardUserApprove
+
+    var supportedDecisions: [PPPCDecision] {
+        switch self {
+        case .allowOrDeny: return [.allow, .deny]
+        case .denyOnly: return [.deny]
+        case .denyOrStandardUserApprove: return [.deny, .allowStandardUserToApprove]
+        }
+    }
+
+    /// Shown on the control so an admin knows why Allow is missing.
+    var note: String? {
+        switch self {
+        case .allowOrDeny: return nil
+        case .denyOnly: return "A profile cannot silently allow this; macOS always prompts the user. Only Deny takes effect."
+        case .denyOrStandardUserApprove: return "A profile cannot silently allow this. Choose Deny, or let standard users approve the prompt."
+        }
+    }
+
+    var badge: SettingStatus {
+        self == .allowOrDeny ? .requiresMDM : .userApprovalRequired
+    }
 }
 
 struct PPPCEntry: Codable, Equatable, Identifiable {
@@ -297,7 +370,7 @@ struct DetectedBackgroundItem: Codable, Equatable, Identifiable {
 
 enum ManagedLoginItemRuleType: String, Codable, CaseIterable {
     case bundleIdentifier = "BundleIdentifier"
-    case identifier = "Identifier"
+    case label = "Label"
     case teamIdentifier = "TeamIdentifier"
 }
 

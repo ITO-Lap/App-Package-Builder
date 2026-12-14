@@ -76,7 +76,7 @@ struct ConfigurePhaseView: View {
 
             HStack {
                 Button("Back") { viewModel.phase = .select }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.interactivePlain)
                     .font(.caption)
                 Spacer()
                 Button("Continue to Review") { viewModel.proceedToReview() }

@@ -29,7 +29,7 @@ struct AgentDisconnectedBanner: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Go to Agent Connection", action: onConnectTapped)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.interactiveProminent)
         }
         .frame(maxWidth: .infinity)
         .padding(24)

@@ -47,6 +47,9 @@ struct ManagedSettingsAppUpdatesTab: View {
             SectionCard(title: "macOS Software Update") {
                 Text("Kept separate from application updates — this generates a com.apple.SoftwareUpdate payload, independent of any third-party vendor mechanism.")
                     .font(.caption).foregroundStyle(.secondary)
+                Toggle("Include a macOS Software Update payload in the exported profile", isOn: $viewModel.includeSoftwareUpdatePayload)
+                Text("Off by default: this setting applies to the whole Mac, not just this app.")
+                    .font(.caption).foregroundStyle(.orange)
 
                 osUpdateToggle("Automatic Check", $viewModel.softwareUpdateSettings.automaticCheckEnabled, "Check for updates automatically.")
                 osUpdateToggle("Automatic Download", $viewModel.softwareUpdateSettings.automaticDownload, "Download updates automatically once found.")

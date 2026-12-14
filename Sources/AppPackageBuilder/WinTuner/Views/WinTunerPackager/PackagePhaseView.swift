@@ -50,7 +50,7 @@ struct PackagePhaseView: View {
                 if !viewModel.isRunning && viewModel.runError != nil {
                     Button("Retry") { viewModel.retryCurrentPhase() }
                     Button("Back to Review") { viewModel.phase = .review }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.interactivePlain)
                         .font(.caption)
                 }
             }

@@ -17,7 +17,7 @@ struct ManagedSettingsBackgroundItemsTab: View {
             }
 
             SectionCard(title: "Managed Login Items Payload") {
-                Text("Selected items above will be included as Rules in a com.apple.servicemanagement.managed-login-items payload, approving them without a user prompt.")
+                Text("Selected items above will be included as Rules in a com.apple.servicemanagement payload, approving them without a user prompt.")
                     .font(.caption).foregroundStyle(.secondary)
                 Text("Privileged helper tools are never auto-selected — approving a helper's launch is a deliberate decision, not a default.")
                     .font(.caption2).foregroundStyle(.orange)
@@ -31,7 +31,7 @@ struct ManagedSettingsBackgroundItemsTab: View {
             name: item.identifier,
             currentSelection: isSelected ? "Included in Managed Login Items" : "Not included",
             explanation: "\(item.kind.rawValue) at \(item.path)" + (item.isRequiredForOperation ? " — required for the application to function; not auto-disabled." : ""),
-            payloadType: "com.apple.servicemanagement.managed-login-items",
+            payloadType: "com.apple.servicemanagement",
             macOSCompatibility: "macOS 13+",
             isRequired: false,
             status: .requiresMDM,

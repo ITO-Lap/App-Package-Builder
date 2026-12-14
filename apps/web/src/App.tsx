@@ -12,6 +12,7 @@ import {
   CircleHelp,
   Clock3,
   Command,
+  FileSearch,
   Grid2X2,
   Laptop,
   LockKeyhole,
@@ -29,8 +30,9 @@ import {
 } from "lucide-react";
 import { type AppRecord } from "./data";
 import { AssistantPanel, WorkspaceViews, type WorkspacePageName } from "./LiveWorkspaceViews";
+import { MdmAILogReader } from "./logReader/MdmAILogReader";
 
-type Page = "Overview" | "Devices" | "My Apps" | "Discovered Apps" | "Updates" | "AI Update Assistant" | "Automation" | "Policies" | "Activity" | "Settings";
+type Page = "Overview" | "Devices" | "My Apps" | "Discovered Apps" | "Updates" | "AI Update Assistant" | "MDM AI Log Reader" | "Automation" | "Policies" | "Activity" | "Settings";
 type DashboardData = { secureScore: number; appsScanned: number; updatesReady: number; criticalRisks: number; deviceName?: string; lastScanAt?: string };
 type ActivityRecord = { id: string; title: string; detail: string; time: string; state: "done" | "warning" };
 type ApiApplication = { id: string; bundleId: string; name: string; installedVersion: string; latestVersion: string | null; disposition: "approved" | "pending_review" | "blocked"; risk: "low" | "medium" | "high" | "critical"; sourceName: string | null; updateReady: boolean };
@@ -42,6 +44,7 @@ const navigation: { name: Page; icon: typeof Grid2X2 }[] = [
   { name: "Discovered Apps", icon: SearchCheck },
   { name: "Updates", icon: ArrowDownToLine },
   { name: "AI Update Assistant", icon: Bot },
+  { name: "MDM AI Log Reader", icon: FileSearch },
   { name: "Automation", icon: Command },
   { name: "Policies", icon: ShieldAlert },
   { name: "Activity", icon: Activity },
@@ -195,9 +198,9 @@ function App() {
         </header>
 
         <div className="page-content">
-          <div className={`mode-banner ${liveError ? "error-banner" : "live-banner"}`}><span><span className={`source-dot ${liveError ? "error" : isLoading ? "connecting" : "live"}`} /> {liveError ? "Live API unavailable" : isLoading ? "Connecting to App Guardian API" : "Live API"}</span><span>{liveError || "Only data returned by the configured API is displayed. No local fallback is used."}</span></div>
+          {page !== "MDM AI Log Reader" && <div className={`mode-banner ${liveError ? "error-banner" : "live-banner"}`}><span><span className={`source-dot ${liveError ? "error" : isLoading ? "connecting" : "live"}`} /> {liveError ? "Live API unavailable" : isLoading ? "Connecting to App Guardian API" : "Live API"}</span><span>{liveError || "Only data returned by the configured API is displayed. No local fallback is used."}</span></div>}
           {agentLaunchMessage && <div className="launch-agent-notice" role="status">{agentLaunchMessage}<button className="icon-button" onClick={() => setAgentLaunchMessage("")} aria-label="Dismiss launch message"><X size={14} /></button></div>}
-          {page === "Overview" ? <Overview onNavigate={setPage} apps={apps} summary={summary} activity={activity} isLoading={isLoading} liveError={liveError} /> : page === "My Apps" ? <MyApps apps={filteredApps} query={query} summary={summary} isLoading={isLoading} liveError={liveError} /> : <WorkspaceViews page={page as WorkspacePageName} apps={apps} liveError={liveError} apiBaseURL={apiBaseURL} onSaveApiBaseURL={(url) => { localStorage.setItem("appGuardian.apiBaseURL", url); setApiBaseURL(url); }} />}
+          {page === "Overview" ? <Overview onNavigate={setPage} apps={apps} summary={summary} activity={activity} isLoading={isLoading} liveError={liveError} /> : page === "My Apps" ? <MyApps apps={filteredApps} query={query} summary={summary} isLoading={isLoading} liveError={liveError} /> : page === "MDM AI Log Reader" ? <MdmAILogReader /> : <WorkspaceViews page={page as WorkspacePageName} apps={apps} liveError={liveError} apiBaseURL={apiBaseURL} onSaveApiBaseURL={(url) => { localStorage.setItem("appGuardian.apiBaseURL", url); setApiBaseURL(url); }} />}
         </div>
       </main>
     </div>

@@ -57,7 +57,7 @@ struct SearchPhaseView: View {
                     } label: {
                         Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.interactivePlain)
                     .accessibilityLabel("Clear search")
                 }
             }
@@ -114,7 +114,7 @@ struct SearchPhaseView: View {
             Text(message).font(.caption)
             Spacer()
             Button("Retry") { searchViewModel.search() }
-                .buttonStyle(.plain)
+                .buttonStyle(.interactivePlain)
                 .font(.caption.bold())
                 .foregroundStyle(.blue)
         }
@@ -147,7 +147,7 @@ struct SearchPhaseView: View {
                     .padding(8)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.interactivePlain)
                 .background(
                     searchViewModel.highlightedIndex == index
                         ? Color(red: 0.0, green: 0.64, blue: 0.56).opacity(0.15)

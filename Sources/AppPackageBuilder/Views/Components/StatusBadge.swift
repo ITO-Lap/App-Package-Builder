@@ -67,14 +67,16 @@ struct RequirementRow: View {
 
 struct SectionCard<Content: View>: View {
     let title: String
+    /// SF Symbol for the card's icon tile. When left out, one is chosen from the title.
+    var icon: String? = nil
     @ViewBuilder var content: Content
+
+    @State private var hovering = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 1.5)
-                    .fill(AppTheme.accentGradient)
-                    .frame(width: 3, height: 16)
+            HStack(spacing: 10) {
+                IconChip(systemName: icon ?? IconCatalog.symbol(for: title), isActive: hovering, size: 26)
                 Text(title)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.primary)
@@ -85,5 +87,7 @@ struct SectionCard<Content: View>: View {
         .padding(15)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
+        .onHover { hovering = $0 }
+        .staggeredAppear()
     }
 }

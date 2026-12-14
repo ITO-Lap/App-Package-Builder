@@ -1,0 +1,4 @@
+2026-11-18T10:14:03Z [Win32App] Starting install for Contoso VPN Client, policy id=POLICY-REDACTED
+2026-11-18T10:14:22Z [Win32App] Installer process exited with code 0
+2026-11-18T10:14:29Z [Detection] ERROR 0x87D1041C: App installation failed because detection rule was not detected
+2026-11-18T10:14:30Z [Win32App] Retry scheduled by management service

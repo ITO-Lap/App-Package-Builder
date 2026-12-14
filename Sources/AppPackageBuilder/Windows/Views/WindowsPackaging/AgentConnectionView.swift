@@ -23,7 +23,7 @@ struct AgentConnectionView: View {
                     .font(.title2).bold()
                 Spacer()
                 Button("Test Connection") { viewModel.testConnection() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.interactiveProminent)
             }
 
             configurationForm
@@ -91,7 +91,7 @@ struct AgentConnectionView: View {
 
                 HStack {
                     Button("Save & Test Connection") { saveAndTest() }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.interactive)
                         .disabled(hostText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     if let saveMessage {
                         Text(saveMessage)

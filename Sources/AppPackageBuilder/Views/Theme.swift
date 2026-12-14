@@ -11,15 +11,19 @@ enum AppTheme {
     /// Primary vibrant accent (indigo). Also applied as the app-wide `.tint`
     /// in `AppPackageBuilderApp`, so standard controls (`.borderedProminent`
     /// buttons, toggles, selection highlights) pick it up automatically.
-    static let accent = Color(red: 0.388, green: 0.400, blue: 0.945)
-    /// Secondary accent (cyan) used only for the two-color hero gradient.
-    static let accentSecondary = Color(red: 0.133, green: 0.827, blue: 0.933)
+    /// Read from the saved theme each time, so every view picks up a theme
+    /// change when the screen is rebuilt.
+    static var accent: Color { ThemeChoice.current.accent }
+    /// Secondary accent used for the two-colour hero gradient.
+    static var accentSecondary: Color { ThemeChoice.current.accentSecondary }
 
-    static let accentGradient = LinearGradient(
-        colors: [accent, accentSecondary],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
+    static var accentGradient: LinearGradient {
+        LinearGradient(
+            colors: [accent, accentSecondary],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
 
     // MARK: Surfaces
 
@@ -48,15 +52,21 @@ enum AppTheme {
 // MARK: - Card surface
 
 private struct CardSurface: ViewModifier {
+    @State private var hovering = false
+
     func body(content: Content) -> some View {
         content
             .background(AppTheme.surface)
             .clipShape(RoundedRectangle(cornerRadius: AppTheme.radiusM, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: AppTheme.radiusM, style: .continuous)
-                    .strokeBorder(AppTheme.border, lineWidth: 0.7)
+                    .strokeBorder(hovering ? AppTheme.accent.opacity(0.4) : AppTheme.border, lineWidth: hovering ? 1 : 0.7)
             }
-            .shadow(color: .black.opacity(0.04), radius: 10, y: 3)
+            .shadow(color: .black.opacity(hovering ? 0.12 : 0.05), radius: hovering ? 18 : 10, y: hovering ? 8 : 3)
+            .shadow(color: AppTheme.accent.opacity(hovering ? 0.12 : 0), radius: 22, y: 10)
+            .offset(y: hovering ? -1.5 : 0)
+            .animation(.easeOut(duration: 0.18), value: hovering)
+            .onHover { hovering = $0 }
     }
 }
 
@@ -127,9 +137,52 @@ struct PrimaryGradientButtonStyle: ButtonStyle {
             .clipShape(RoundedRectangle(cornerRadius: AppTheme.radiusS, style: .continuous))
             .opacity(configuration.isPressed ? 0.85 : 1)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .pointerCursor()
     }
 }
 
 extension ButtonStyle where Self == PrimaryGradientButtonStyle {
     static var primaryGradient: PrimaryGradientButtonStyle { PrimaryGradientButtonStyle() }
+}
+
+// MARK: - Themes
+
+/// The selectable colour themes. Midnight is the only dark one.
+enum ThemeChoice: String, CaseIterable, Identifiable {
+    case aurora, ocean, sunset, midnight
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .aurora: return "Aurora"
+        case .ocean: return "Ocean"
+        case .sunset: return "Sunset"
+        case .midnight: return "Midnight"
+        }
+    }
+
+    var accent: Color {
+        switch self {
+        case .aurora: return Color(red: 0.388, green: 0.400, blue: 0.945)
+        case .ocean: return Color(red: 0.05, green: 0.46, blue: 0.84)
+        case .sunset: return Color(red: 0.93, green: 0.36, blue: 0.30)
+        case .midnight: return Color(red: 0.56, green: 0.52, blue: 1.0)
+        }
+    }
+
+    var accentSecondary: Color {
+        switch self {
+        case .aurora: return Color(red: 0.133, green: 0.827, blue: 0.933)
+        case .ocean: return Color(red: 0.10, green: 0.80, blue: 0.70)
+        case .sunset: return Color(red: 0.98, green: 0.66, blue: 0.20)
+        case .midnight: return Color(red: 0.30, green: 0.85, blue: 0.95)
+        }
+    }
+
+    var colorScheme: ColorScheme { self == .midnight ? .dark : .light }
+
+    static var current: ThemeChoice {
+        ThemeChoice(rawValue: UserDefaults.standard.string(forKey: "appTheme") ?? "") ?? .aurora
+    }
 }

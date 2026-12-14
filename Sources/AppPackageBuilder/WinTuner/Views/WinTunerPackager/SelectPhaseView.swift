@@ -54,7 +54,7 @@ struct SelectPhaseView: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.interactivePlain)
                     .disabled(viewModel.isResolvingManifest)
                 }
                 .frame(minHeight: 160, maxHeight: 280)
@@ -69,7 +69,7 @@ struct SelectPhaseView: View {
             }
 
             Button("Back to Search") { viewModel.phase = .search }
-                .buttonStyle(.plain)
+                .buttonStyle(.interactivePlain)
                 .font(.caption)
                 .padding(.top, 4)
         }
@@ -81,7 +81,7 @@ struct SelectPhaseView: View {
             Text(message).font(.caption)
             Spacer()
             Button("Retry", action: retry)
-                .buttonStyle(.plain)
+                .buttonStyle(.interactivePlain)
                 .font(.caption.bold())
                 .foregroundStyle(.blue)
         }

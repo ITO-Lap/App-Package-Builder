@@ -37,7 +37,7 @@ struct DownloadStep: View {
 
             if viewModel.downloadJob == nil {
                 Button("Start Download") { viewModel.startDownload() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.interactiveProminent)
                     .disabled(viewModel.selectedDetail == nil || viewModel.selectedVersion == nil)
             } else {
                 RemoteJobPhaseView(

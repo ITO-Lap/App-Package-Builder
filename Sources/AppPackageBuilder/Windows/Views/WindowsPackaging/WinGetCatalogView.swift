@@ -60,7 +60,7 @@ struct WinGetCatalogView: View {
                         }
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.interactivePlain)
             }
             .listStyle(.inset)
         }

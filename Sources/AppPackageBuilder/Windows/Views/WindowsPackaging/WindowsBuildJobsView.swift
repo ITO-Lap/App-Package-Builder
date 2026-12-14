@@ -27,7 +27,7 @@ struct WindowsBuildJobsView: View {
                             Button(role: .destructive) { viewModel.cancel(job) } label: {
                                 Image(systemName: "xmark.circle")
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.interactivePlain)
                         }
                     }
                     .padding(.vertical, 4)

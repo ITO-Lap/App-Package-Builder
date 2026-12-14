@@ -5,11 +5,17 @@ struct ManagedSettingsNotificationsTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            SectionCard(title: "Include in Profile") {
+                Toggle("Include a Notifications payload in the exported profile", isOn: $viewModel.includeNotificationsPayload)
+                Text("Off by default so exports don't carry notification defaults you never chose. Applying a preset turns this on.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
             SectionCard(title: "Presets") {
                 HStack {
                     ForEach(NotificationPreset.allCases) { preset in
                         Button(preset.rawValue) { viewModel.applyNotificationPreset(preset) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.interactive)
                     }
                 }
             }

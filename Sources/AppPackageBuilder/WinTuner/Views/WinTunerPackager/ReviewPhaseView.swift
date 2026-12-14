@@ -64,13 +64,13 @@ struct ReviewPhaseView: View {
 
                 HStack {
                     Button("Back") { viewModel.phase = .configure }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.interactivePlain)
                         .font(.caption)
                     Spacer()
                     Button("Proceed to Packaging") {
                         Task { await viewModel.beginPackaging() }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.interactiveProminent)
                     .disabled(!viewModel.canBeginPackaging)
                 }
             } else {

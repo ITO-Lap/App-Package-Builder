@@ -70,6 +70,24 @@ final class AppInspectionService: AppInspectionServicing {
             }
         }
 
+        let infoDictionary = readInfoDictionary(infoPlistPath)
+
+        // Entitlements are a second evidence source. A failure here must never
+        // fail the inspection, so every error is swallowed into "no extra evidence".
+        var declaredServices = declaredPrivacyServices(in: infoDictionary)
+        if isSigned,
+           let entitlementOutput = try? await processRunner.run(
+               "/usr/bin/codesign",
+               arguments: ["-d", "--entitlements", ":-", appPath.path],
+               currentDirectory: nil,
+               environment: nil,
+               onOutputLine: nil
+           ),
+           entitlementOutput.exitCode == 0 {
+            let fromEntitlements = EntitlementEvidence.services(fromCodesignOutput: entitlementOutput.stdout)
+            let combined = Set(declaredServices).union(fromEntitlements)
+            declaredServices = PPPCService.allCases.filter { combined.contains($0) }
+        }
         let executablePath = executableName.map { appPath.appendingPathComponent("Contents/MacOS/\($0)").path }
 
         log.info("Inspected \(appPath.lastPathComponent, privacy: .public): signed=\(isSigned), team=\(teamIdentifier ?? "none", privacy: .public)")
@@ -82,7 +100,9 @@ final class AppInspectionService: AppInspectionServicing {
             codeRequirement: codeRequirement,
             executablePath: executablePath,
             isSigned: isSigned,
-            isNotarized: isNotarized
+            isNotarized: isNotarized,
+            declaredPrivacyServices: declaredServices,
+            shortVersion: infoDictionary?["CFBundleShortVersionString"] as? String
         )
     }
 
@@ -127,8 +147,11 @@ final class AppInspectionService: AppInspectionServicing {
 
         let loginItemsDir = appPath.appendingPathComponent("Contents/Library/LoginItems")
         if let items = try? fileManager.contentsOfDirectory(at: loginItemsDir, includingPropertiesForKeys: nil) {
-            results += items.filter { $0.pathExtension == "app" }.map {
-                DetectedBackgroundItem(kind: .loginItem, identifier: $0.deletingPathExtension().lastPathComponent, path: $0.path, isRequiredForOperation: false)
+            results += items.filter { $0.pathExtension == "app" }.map { itemURL -> DetectedBackgroundItem in
+                // Managed Login Items rules match on the item's bundle ID, not its folder name.
+                let info = readInfoDictionary(itemURL.appendingPathComponent("Contents/Info.plist"))
+                let bundleID = info?["CFBundleIdentifier"] as? String
+                return DetectedBackgroundItem(kind: .loginItem, identifier: bundleID ?? itemURL.deletingPathExtension().lastPathComponent, path: itemURL.path, isRequiredForOperation: false)
             }
         }
 
@@ -136,6 +159,22 @@ final class AppInspectionService: AppInspectionServicing {
     }
 
     // MARK: - Helpers
+
+    /// Parses the Info.plist directly (XML or binary) so no extra process is
+    /// spawned. Returns nil if it can't be read.
+    private func readInfoDictionary(_ infoPlist: URL) -> [String: Any]? {
+        guard let data = try? Data(contentsOf: infoPlist) else { return nil }
+        return try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any]
+    }
+
+    /// Reads `NS*UsageDescription` keys from the Info.plist, so the result is
+    /// evidence from the bundle, never a guess.
+    private func declaredPrivacyServices(in info: [String: Any]?) -> [PPPCService] {
+        guard let info else { return [] }
+        return PPPCService.allCases.filter { service in
+            service.usageDescriptionKeys.contains { info[$0] != nil }
+        }
+    }
 
     private func extensionBundleCandidates(in directory: URL) -> [URL] {
         guard let items = try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else {

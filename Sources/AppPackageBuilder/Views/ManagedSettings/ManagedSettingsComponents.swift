@@ -91,7 +91,7 @@ struct AppNotSelectedPlaceholder: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 420)
             Button("Choose Application…", action: onChoose)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.interactiveProminent)
         }
         .frame(maxWidth: .infinity, minHeight: 300)
     }

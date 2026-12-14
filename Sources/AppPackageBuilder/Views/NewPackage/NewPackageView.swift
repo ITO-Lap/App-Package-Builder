@@ -25,7 +25,7 @@ struct NewPackageView: View {
             }
             .padding(24)
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(AppBackground())
         .task { await viewModel.runValidation() }
         .onAppear {
             guard let template = pendingTemplate else { return }

@@ -79,7 +79,7 @@ struct ConfigureStep: View {
                     } label: {
                         Image(systemName: "minus.circle.fill")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.interactivePlain)
                 }
             }
             Button("Add \(label.dropLast())") { items.wrappedValue.append("") }
@@ -135,7 +135,7 @@ private struct DetectionRuleRow: View {
                 Button(role: .destructive, action: onDelete) {
                     Image(systemName: "trash")
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.interactivePlain)
             }
             fields
         }

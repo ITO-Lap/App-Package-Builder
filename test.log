@@ -1,0 +1,1057 @@
+Building for debugging...
+[Planning deferred tasks]
+[9 / 33] AppPackageBuilder
+[22 / 46] AppPackageBuilder
+[28 / 58] AppPackageBuilder
+[30 / 59] AppPackageBuilder
+[32 / 59] AppPackageBuilder
+[34 / 59] AppPackageBuilder
+/Users/AvinashVerma/Automation Dashboard/Apps Package Builder/Sources/AppPackageBuilder/WinTuner/Intune/IntuneViewModel.swift:106:84: [1;33mwarning: [1;39mmain actor-isolated static property 'systemCanResolve' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode[0;0m
+[0;36m104 |[0;0m         defaults: UserDefaults = .standard,
+[0;36m105 |[0;0m         signInTimeout: TimeInterval = 180,
+[0;36m106 |[0;0m         hostResolver: @escaping @Sendable (String) async -> Bool = IntuneViewModel.systemCanResolve
+    [0;36m|[0;0m                                                                                    `- [1;33mwarning: [1;39mmain actor-isolated static property 'systemCanResolve' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode[0;0m
+[0;36m107 |[0;0m     ) {
+[0;36m108 |[0;0m         self.signInTimeout = signInTimeout
+    [0;36m:[0;0m
+[0;36m122 |[0;0m 
+[0;36m123 |[0;0m     /// Resolves `host` with getaddrinfo, the same path PowerShell/.NET uses.
+[0;36m124 |[0;0m     static let systemCanResolve: @Sendable (String) async -> Bool = { host in
+    [0;36m|[0;0m                `- [1;39mnote: [1;39mstatic property declared here[0;0m
+[0;36m125 |[0;0m         await Task.detached {
+[0;36m126 |[0;0m             var hints = addrinfo(); hints.ai_socktype = SOCK_STREAM
+[35 / 59] AppPackageBuilder
+[36 / 59] AppPackageBuilder
+[40 / 56] AppPackageBuilder
+/Users/AvinashVerma/Automation Dashboard/Apps Package Builder/Sources/AppPackageBuilder/Views/NewPackage/BuildConsoleView.swift:64:13: [1;33mwarning: [1;39mresult of 'try?' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m62 |[0;0m         panel.nameFieldStringValue = "build-log.txt"
+[0;36m63 |[0;0m         if panel.runModal() == .OK, let url = panel.url {
+[0;36m64 |[0;0m             [4;39mtry? logService.export(to: url)[0;0m
+   [0;36m|[0;0m             `- [1;33mwarning: [1;39mresult of 'try?' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m65 |[0;0m         }
+[0;36m66 |[0;0m     }
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+/Users/AvinashVerma/Automation Dashboard/Apps Package Builder/Sources/AppPackageBuilder/WinTuner/Intune/IntuneViewModel.swift:106:84: [1;33mwarning: [1;39mmain actor-isolated static property 'systemCanResolve' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode[0;0m
+[0;36m104 |[0;0m         defaults: UserDefaults = .standard,
+[0;36m105 |[0;0m         signInTimeout: TimeInterval = 180,
+[0;36m106 |[0;0m         hostResolver: @escaping @Sendable (String) async -> Bool = IntuneViewModel.systemCanResolve
+    [0;36m|[0;0m                                                                                    `- [1;33mwarning: [1;39mmain actor-isolated static property 'systemCanResolve' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode[0;0m
+[0;36m107 |[0;0m     ) {
+[0;36m108 |[0;0m         self.signInTimeout = signInTimeout
+    [0;36m:[0;0m
+[0;36m122 |[0;0m 
+[0;36m123 |[0;0m     /// Resolves `host` with getaddrinfo, the same path PowerShell/.NET uses.
+[0;36m124 |[0;0m     static let systemCanResolve: @Sendable (String) async -> Bool = { host in
+    [0;36m|[0;0m                `- [1;39mnote: [1;39mstatic property declared here[0;0m
+[0;36m125 |[0;0m         await Task.detached {
+[0;36m126 |[0;0m             var hints = addrinfo(); hints.ai_socktype = SOCK_STREAM
+[42 / 56] AppPackageBuilder
+[44 / 55] AppPackageBuilderTests-product
+[45 / 70]
+[46 / 70]
+[59 / 70] AppPackageBuilderTests-product
+[63 / 69] AppPackageBuilderTests-product
+/Users/AvinashVerma/Automation Dashboard/Apps Package Builder/Tests/AppPackageBuilderTests/PackageBuilderServiceIntegrationTests.swift:56:20: [1;33mwarning: [1;39mmutation of captured var 'logLines' in concurrently-executing code; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m54 |[0;0m                 RequirementCheck(name: "Homebrew", status: .pass, detail: "Installed")
+[0;36m55 |[0;0m             ]),
+[0;36m56 |[0;0m             log: { logLines.append($0) },
+   [0;36m|[0;0m                    `- [1;33mwarning: [1;39mmutation of captured var 'logLines' in concurrently-executing code; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m57 |[0;0m             isCancelled: { false }
+[0;36m58 |[0;0m         )
+
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
+/Users/AvinashVerma/Automation Dashboard/Apps Package Builder/Tests/AppPackageBuilderTests/FleetAnalyzerTests.swift:82:22: [1;33mwarning: [1;39mexpression implicitly coerced from 'PPPCDecision??' to 'Any?'[0;0m
+ [0;36m80 |[0;0m         let app = entry(signature(name: "Notes", bundleID: "com.example.notes", services: [.microphone]))
+ [0;36m81 |[0;0m         let decisions = Dictionary(uniqueKeysWithValues: FleetAnalyzer.recommendedPPPC(for: app).map { ($0.service, $0.decision) })
+ [0;36m82 |[0;0m         XCTAssertNil([4;39mdecisions[.microphone][0;0m, "declared services are left for macOS to prompt")
+    [0;36m|[0;0m                      |        |- [1;39mnote: [1;39mprovide a default value to avoid this warning[0;0m
+    [0;36m|[0;0m                      |        |- [1;39mnote: [1;39mforce-unwrap the value to avoid this warning[0;0m
+    [0;36m|[0;0m                      |        `- [1;39mnote: [1;39mexplicitly cast to 'Any?' with 'as Any?' to silence this warning[0;0m
+    [0;36m|[0;0m                      `- [1;33mwarning: [1;39mexpression implicitly coerced from 'PPPCDecision??' to 'Any?'[0;0m
+ [0;36m83 |[0;0m         XCTAssertEqual(decisions[.camera], .deny)
+ [0;36m84 |[0;0m         XCTAssertNil(decisions[.fullDiskAccess])
+
+/Users/AvinashVerma/Automation Dashboard/Apps Package Builder/Tests/AppPackageBuilderTests/FleetAnalyzerTests.swift:84:22: [1;33mwarning: [1;39mexpression implicitly coerced from 'PPPCDecision??' to 'Any?'[0;0m
+ [0;36m82 |[0;0m         XCTAssertNil(decisions[.microphone], "declared services are left for macOS to prompt")
+ [0;36m83 |[0;0m         XCTAssertEqual(decisions[.camera], .deny)
+ [0;36m84 |[0;0m         XCTAssertNil([4;39mdecisions[.fullDiskAccess][0;0m)
+    [0;36m|[0;0m                      |        |- [1;39mnote: [1;39mprovide a default value to avoid this warning[0;0m
+    [0;36m|[0;0m                      |        |- [1;39mnote: [1;39mforce-unwrap the value to avoid this warning[0;0m
+    [0;36m|[0;0m                      |        `- [1;39mnote: [1;39mexplicitly cast to 'Any?' with 'as Any?' to silence this warning[0;0m
+    [0;36m|[0;0m                      `- [1;33mwarning: [1;39mexpression implicitly coerced from 'PPPCDecision??' to 'Any?'[0;0m
+ [0;36m85 |[0;0m         XCTAssertTrue(FleetAnalyzer.recommendationSummary(for: app).contains("Camera=Deny"))
+ [0;36m86 |[0;0m     }
+[65 / 69] AppPackageBuilderTests-product
+Build complete! (6.89 sec)
+Test Suite 'All tests' started at 2026-12-09 15:18:33.681.
+Test Suite 'AppPackageBuilderTests.xctest' started at 2026-12-09 15:18:33.687.
+Test Suite 'AIAssistantServiceTests' started at 2026-12-09 15:18:33.687.
+Test Case '-[AppPackageBuilderTests.AIAssistantServiceTests testAdminRequestIsRedactedBeforeSending]' started.
+Test Case '-[AppPackageBuilderTests.AIAssistantServiceTests testAdminRequestIsRedactedBeforeSending]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.AIAssistantServiceTests testAuditLogRoundTripsAndStoresNoPromptText]' started.
+Test Case '-[AppPackageBuilderTests.AIAssistantServiceTests testAuditLogRoundTripsAndStoresNoPromptText]' passed (0.003 seconds).
+Test Case '-[AppPackageBuilderTests.AIAssistantServiceTests testEmptyRequestIsRejectedWithoutCallingTheModel]' started.
+Test Case '-[AppPackageBuilderTests.AIAssistantServiceTests testEmptyRequestIsRejectedWithoutCallingTheModel]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.AIAssistantServiceTests testRecommendationSendsRedactedMetadataOnlyAndAuditsEverything]' started.
+Test Case '-[AppPackageBuilderTests.AIAssistantServiceTests testRecommendationSendsRedactedMetadataOnlyAndAuditsEverything]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.AIAssistantServiceTests testTroubleshootingParsesCausesAndLogsAreRedactedAndTruncated]' started.
+Test Case '-[AppPackageBuilderTests.AIAssistantServiceTests testTroubleshootingParsesCausesAndLogsAreRedactedAndTruncated]' passed (0.900 seconds).
+Test Suite 'AIAssistantServiceTests' passed at 2026-12-09 15:18:34.593.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.906 (0.906) seconds
+Test Suite 'AISuggestionParserTests' started at 2026-12-09 15:18:34.593.
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testAdminRequestMayAllowCriticalButCarriesAWarning]' started.
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testAdminRequestMayAllowCriticalButCarriesAWarning]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testAllowNeedsDeclaredUsageAndEvidenceInRecommendationMode]' started.
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testAllowNeedsDeclaredUsageAndEvidenceInRecommendationMode]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testCameraAllowIsRejectedBecauseAProfileCannotDoIt]' started.
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testCameraAllowIsRejectedBecauseAProfileCannotDoIt]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testCodeFencedJSONAndConfidenceClamping]' started.
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testCodeFencedJSONAndConfidenceClamping]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testGarbageProducesNoSuggestions]' started.
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testGarbageProducesNoSuggestions]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testRecommendationNeverAllowsCriticalServices]' started.
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testRecommendationNeverAllowsCriticalServices]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testScreenRecordingStandardUserApproveIsAccepted]' started.
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testScreenRecordingStandardUserApproveIsAccepted]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testUnknownServiceAppleEventsAndDuplicatesAreRejected]' started.
+Test Case '-[AppPackageBuilderTests.AISuggestionParserTests testUnknownServiceAppleEventsAndDuplicatesAreRejected]' passed (0.000 seconds).
+Test Suite 'AISuggestionParserTests' passed at 2026-12-09 15:18:34.594.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'AnthropicClientTests' started at 2026-12-09 15:18:34.594.
+Test Case '-[AppPackageBuilderTests.AnthropicClientTests testEmptyKeyIsRefused]' started.
+Test Case '-[AppPackageBuilderTests.AnthropicClientTests testEmptyKeyIsRefused]' passed (0.005 seconds).
+Test Case '-[AppPackageBuilderTests.AnthropicClientTests testKeyStoreRoundTrip]' started.
+Test Case '-[AppPackageBuilderTests.AnthropicClientTests testKeyStoreRoundTrip]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.AnthropicClientTests testParsesTextBlocksAndSurfacesHTTPErrorsWithoutTheKey]' started.
+Test Case '-[AppPackageBuilderTests.AnthropicClientTests testParsesTextBlocksAndSurfacesHTTPErrorsWithoutTheKey]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.AnthropicClientTests testRequestCarriesKeyVersionAndBody]' started.
+Test Case '-[AppPackageBuilderTests.AnthropicClientTests testRequestCarriesKeyVersionAndBody]' passed (0.000 seconds).
+Test Suite 'AnthropicClientTests' passed at 2026-12-09 15:18:34.600.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+Test Suite 'AppInspectionServiceTests' started at 2026-12-09 15:18:34.600.
+Test Case '-[AppPackageBuilderTests.AppInspectionServiceTests testDetectBackgroundItemsFindsLaunchAgentsAndHelpers]' started.
+Test Case '-[AppPackageBuilderTests.AppInspectionServiceTests testDetectBackgroundItemsFindsLaunchAgentsAndHelpers]' passed (0.006 seconds).
+Test Case '-[AppPackageBuilderTests.AppInspectionServiceTests testDetectBackgroundItemsReturnsEmptyWhenNoneBundled]' started.
+Test Case '-[AppPackageBuilderTests.AppInspectionServiceTests testDetectBackgroundItemsReturnsEmptyWhenNoneBundled]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.AppInspectionServiceTests testDetectSystemExtensionClassifiesNetworkExtensionProviderFromRealClassName]' started.
+Test Case '-[AppPackageBuilderTests.AppInspectionServiceTests testDetectSystemExtensionClassifiesNetworkExtensionProviderFromRealClassName]' passed (0.005 seconds).
+Test Case '-[AppPackageBuilderTests.AppInspectionServiceTests testInspectSignatureExtractsRealFieldsFromCodesignOutput]' started.
+Test Case '-[AppPackageBuilderTests.AppInspectionServiceTests testInspectSignatureExtractsRealFieldsFromCodesignOutput]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.AppInspectionServiceTests testInspectSignatureHandlesUnsignedAppWithoutCrashing]' started.
+Test Case '-[AppPackageBuilderTests.AppInspectionServiceTests testInspectSignatureHandlesUnsignedAppWithoutCrashing]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.AppInspectionServiceTests testInspectSignatureThrowsForNonAppBundle]' started.
+Test Case '-[AppPackageBuilderTests.AppInspectionServiceTests testInspectSignatureThrowsForNonAppBundle]' passed (0.001 seconds).
+Test Suite 'AppInspectionServiceTests' passed at 2026-12-09 15:18:34.619.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.019 (0.019) seconds
+Test Suite 'ArchitectureDetectorTests' started at 2026-12-09 15:18:34.619.
+Test Case '-[AppPackageBuilderTests.ArchitectureDetectorTests testFallsBackToHostArchitectureWhenUnknown]' started.
+Test Case '-[AppPackageBuilderTests.ArchitectureDetectorTests testFallsBackToHostArchitectureWhenUnknown]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ArchitectureDetectorTests testResolvesArmOnly]' started.
+Test Case '-[AppPackageBuilderTests.ArchitectureDetectorTests testResolvesArmOnly]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ArchitectureDetectorTests testResolvesIntelOnly]' started.
+Test Case '-[AppPackageBuilderTests.ArchitectureDetectorTests testResolvesIntelOnly]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ArchitectureDetectorTests testResolvesUniversalWhenBothVariantsExist]' started.
+Test Case '-[AppPackageBuilderTests.ArchitectureDetectorTests testResolvesUniversalWhenBothVariantsExist]' passed (0.000 seconds).
+Test Suite 'ArchitectureDetectorTests' passed at 2026-12-09 15:18:34.619.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'BootstrapperInstallerProfileTests' started at 2026-12-09 15:18:34.619.
+Test Case '-[AppPackageBuilderTests.BootstrapperInstallerProfileTests testOtherPackagesUnaffected]' started.
+Test Case '-[AppPackageBuilderTests.BootstrapperInstallerProfileTests testOtherPackagesUnaffected]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.BootstrapperInstallerProfileTests testVisualStudioGetsWorkloadArguments]' started.
+Test Case '-[AppPackageBuilderTests.BootstrapperInstallerProfileTests testVisualStudioGetsWorkloadArguments]' passed (0.000 seconds).
+Test Suite 'BootstrapperInstallerProfileTests' passed at 2026-12-09 15:18:34.619.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'BuildManifestTests' started at 2026-12-09 15:18:34.619.
+Test Case '-[AppPackageBuilderTests.BuildManifestTests testManifestEncodesAllVersionConcepts]' started.
+Test Case '-[AppPackageBuilderTests.BuildManifestTests testManifestEncodesAllVersionConcepts]' passed (0.001 seconds).
+Test Suite 'BuildManifestTests' passed at 2026-12-09 15:18:34.621.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ComplianceMapperTests' started at 2026-12-09 15:18:34.621.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testDenyAddsNoRiskPoints]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testDenyAddsNoRiskPoints]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testDenyNeverNeedsJustification]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testDenyNeverNeedsJustification]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testEveryServiceHasARiskLevelAndRationale]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testEveryServiceHasARiskLevelAndRationale]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testEvidenceReflectsInfoPlistDeclaration]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testEvidenceReflectsInfoPlistDeclaration]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testItemsAreSortedMostRiskyFirst]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testItemsAreSortedMostRiskyFirst]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testJustificationClearsTheFlag]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testJustificationClearsTheFlag]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testMarkdownMarksMissingJustificationAndIncludesDisclaimer]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testMarkdownMarksMissingJustificationAndIncludesDisclaimer]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testOnlyApprovedExtensionsAreReported]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testOnlyApprovedExtensionsAreReported]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testRatingThresholds]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testRatingThresholds]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testRootBackgroundItemsAreHighRisk]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testRootBackgroundItemsAreHighRisk]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testServiceWithNoUsageKeyAdmitsItCannotVerify]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testServiceWithNoUsageKeyAdmitsItCannotVerify]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testSilentCriticalAllowScoresFullWeight]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testSilentCriticalAllowScoresFullWeight]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testSilentHighRiskGrantWithoutJustificationIsFlagged]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testSilentHighRiskGrantWithoutJustificationIsFlagged]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testStandardUserApprovalScoresHalfWeightButIsNotSilent]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testStandardUserApprovalScoresHalfWeightButIsNotSilent]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testUnconfiguredServicesAreNotReported]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testUnconfiguredServicesAreNotReported]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testWhitespaceOnlyJustificationStillCountsAsMissing]' started.
+Test Case '-[AppPackageBuilderTests.ComplianceMapperTests testWhitespaceOnlyJustificationStillCountsAsMissing]' passed (0.000 seconds).
+Test Suite 'ComplianceMapperTests' passed at 2026-12-09 15:18:34.623.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'DependencyStatusDecodingTests' started at 2026-12-09 15:18:34.623.
+Test Case '-[AppPackageBuilderTests.DependencyStatusDecodingTests testDecodesEmptyVersionStringsEdgeCaseWhenNothingIsInstalledYet]' started.
+Test Case '-[AppPackageBuilderTests.DependencyStatusDecodingTests testDecodesEmptyVersionStringsEdgeCaseWhenNothingIsInstalledYet]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DependencyStatusDecodingTests testDecodesNotReadyVariantWhenWinTunerModuleIsMissing]' started.
+Test Case '-[AppPackageBuilderTests.DependencyStatusDecodingTests testDecodesNotReadyVariantWhenWinTunerModuleIsMissing]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DependencyStatusDecodingTests testDecodesRealCapturedReadyJSON]' started.
+Test Case '-[AppPackageBuilderTests.DependencyStatusDecodingTests testDecodesRealCapturedReadyJSON]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DependencyStatusDecodingTests testNotCheckedSentinelIsNotReady]' started.
+Test Case '-[AppPackageBuilderTests.DependencyStatusDecodingTests testNotCheckedSentinelIsNotReady]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DependencyStatusDecodingTests testRoundTripsThroughEncodeAndDecode]' started.
+Test Case '-[AppPackageBuilderTests.DependencyStatusDecodingTests testRoundTripsThroughEncodeAndDecode]' passed (0.000 seconds).
+Test Suite 'DependencyStatusDecodingTests' passed at 2026-12-09 15:18:34.623.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'DriftAnalyzerTests' started at 2026-12-09 15:18:34.623.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testBaselineStoreRejectsMissingBundleIdentifier]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testBaselineStoreRejectsMissingBundleIdentifier]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testBaselineStoreRoundTrip]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testBaselineStoreRoundTrip]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testBaselineStoreSanitisesUnsafeBundleIdentifiers]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testBaselineStoreSanitisesUnsafeBundleIdentifiers]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testCodeRequirementChangeBreaksConfiguredPPPCRules]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testCodeRequirementChangeBreaksConfiguredPPPCRules]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testCodeRequirementChangeIsOnlyAWarningWithoutPPPCRules]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testCodeRequirementChangeIsOnlyAWarningWithoutPPPCRules]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testDuplicateExtensionIdentifiersDoNotCrash]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testDuplicateExtensionIdentifiersDoNotCrash]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testExtensionTeamChangeIsBreaking]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testExtensionTeamChangeIsBreaking]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testFindingsAreSortedMostSevereFirst]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testFindingsAreSortedMostSevereFirst]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testIdenticalSnapshotsProduceNoFindings]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testIdenticalSnapshotsProduceNoFindings]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testLosingSignatureIsBreaking]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testLosingSignatureIsBreaking]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testMarkdownReportListsFindingsAndCounts]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testMarkdownReportListsFindingsAndCounts]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testNewBackgroundItemIsAWarning]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testNewBackgroundItemIsAWarning]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testNewDeclaredPrivacyServiceIsAWarning]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testNewDeclaredPrivacyServiceIsAWarning]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testNewExtensionIsAWarningWhenNothingIsManaged]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testNewExtensionIsAWarningWhenNothingIsManaged]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testNewExtensionIsBreakingWhenProfileManagesExtensions]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testNewExtensionIsBreakingWhenProfileManagesExtensions]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testRemovedManagedBackgroundItemSuggestsRuleCleanup]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testRemovedManagedBackgroundItemSuggestsRuleCleanup]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testRemovedPrivacyServiceWithRuleSuggestsCleanup]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testRemovedPrivacyServiceWithRuleSuggestsCleanup]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testTeamIDChangeIsBreaking]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testTeamIDChangeIsBreaking]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testVersionOnlyChangeIsInfoOnly]' started.
+Test Case '-[AppPackageBuilderTests.DriftAnalyzerTests testVersionOnlyChangeIsInfoOnly]' passed (0.000 seconds).
+Test Suite 'DriftAnalyzerTests' passed at 2026-12-09 15:18:34.628.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'DriftPromptTests' started at 2026-12-09 15:18:34.628.
+Test Case '-[AppPackageBuilderTests.DriftPromptTests testDriftPromptCarriesFindingsAndRedactsPersonalData]' started.
+Test Case '-[AppPackageBuilderTests.DriftPromptTests testDriftPromptCarriesFindingsAndRedactsPersonalData]' passed (0.000 seconds).
+Test Suite 'DriftPromptTests' passed at 2026-12-09 15:18:34.628.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'EntitlementEvidenceTests' started at 2026-12-09 15:18:34.628.
+Test Case '-[AppPackageBuilderTests.EntitlementEvidenceTests testReadsTrueEntitlementsAndIgnoresFalseOnes]' started.
+Test Case '-[AppPackageBuilderTests.EntitlementEvidenceTests testReadsTrueEntitlementsAndIgnoresFalseOnes]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.EntitlementEvidenceTests testUnreadableOutputGivesNoEvidenceRatherThanAnError]' started.
+Test Case '-[AppPackageBuilderTests.EntitlementEvidenceTests testUnreadableOutputGivesNoEvidenceRatherThanAnError]' passed (0.000 seconds).
+Test Suite 'EntitlementEvidenceTests' passed at 2026-12-09 15:18:34.628.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'FleetAnalyzerTests' started at 2026-12-09 15:18:34.628.
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testCSVEscapesQuotesCommasAndNeutralisesFormulas]' started.
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testCSVEscapesQuotesCommasAndNeutralisesFormulas]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testCSVHasHeaderAndOneRowPerApp]' started.
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testCSVHasHeaderAndOneRowPerApp]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testCSVIncludesTheRecommendationColumn]' started.
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testCSVIncludesTheRecommendationColumn]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testDuplicateBundleIDIsReported]' started.
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testDuplicateBundleIDIsReported]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testMarkdownStatesItReflectsDeclarationsNotGrants]' started.
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testMarkdownStatesItReflectsDeclarationsNotGrants]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testRecommendedPPPCDeniesUndeclaredPersonalDataOnly]' started.
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testRecommendedPPPCDeniesUndeclaredPersonalDataOnly]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testServiceMatrixListsOnlyDeclaredServicesMostSensitiveFirst]' started.
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testServiceMatrixListsOnlyDeclaredServicesMostSensitiveFirst]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testUnsignedAppIsFlaggedAndScoredAsCritical]' started.
+Test Case '-[AppPackageBuilderTests.FleetAnalyzerTests testUnsignedAppIsFlaggedAndScoredAsCritical]' passed (0.000 seconds).
+Test Suite 'FleetAnalyzerTests' passed at 2026-12-09 15:18:34.629.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'HomebrewAPIFallbackTests' started at 2026-12-09 15:18:34.629.
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testBrewVersionFallsBackToCatalogLabel]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testBrewVersionFallsBackToCatalogLabel]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testCaskInfoDecodesFromAPI]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testCaskInfoDecodesFromAPI]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testFormulaSearchAppearsAfterBackgroundIndexIsCached]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testFormulaSearchAppearsAfterBackgroundIndexIsCached]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testIndexIsCachedBetweenSearches]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testIndexIsCachedBetweenSearches]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testOfflineGivesFriendlyError]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testOfflineGivesFriendlyError]' passed (0.003 seconds).
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testSearchMatchesDisplayName]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testSearchMatchesDisplayName]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testSearchRanksExactThenPrefixAndNeverLaunchesBrew]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testSearchRanksExactThenPrefixAndNeverLaunchesBrew]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testUnknownTokenReportsNotFound]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewAPIFallbackTests testUnknownTokenReportsNotFound]' passed (0.001 seconds).
+Test Suite 'HomebrewAPIFallbackTests' passed at 2026-12-09 15:18:34.640.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'HomebrewModelsDecodingTests' started at 2026-12-09 15:18:34.640.
+Test Case '-[AppPackageBuilderTests.HomebrewModelsDecodingTests testDecodesCaskJSON]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewModelsDecodingTests testDecodesCaskJSON]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.HomebrewModelsDecodingTests testDecodesFormulaJSONWithoutService]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewModelsDecodingTests testDecodesFormulaJSONWithoutService]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.HomebrewModelsDecodingTests testDecodesFormulaJSONWithService]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewModelsDecodingTests testDecodesFormulaJSONWithService]' passed (0.000 seconds).
+Test Suite 'HomebrewModelsDecodingTests' passed at 2026-12-09 15:18:34.641.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'HomebrewServiceSearchTests' started at 2026-12-09 15:18:34.641.
+Test Case '-[AppPackageBuilderTests.HomebrewServiceSearchTests testInfoDecodesCaskJSONFromMockedProcessOutput]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewServiceSearchTests testInfoDecodesCaskJSONFromMockedProcessOutput]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.HomebrewServiceSearchTests testInfoRejectsInvalidTokenWithoutInvokingProcess]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewServiceSearchTests testInfoRejectsInvalidTokenWithoutInvokingProcess]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.HomebrewServiceSearchTests testSearchFiltersOutNonTokenLines]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewServiceSearchTests testSearchFiltersOutNonTokenLines]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.HomebrewServiceSearchTests testSearchMergesCaskAndFormulaResults]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewServiceSearchTests testSearchMergesCaskAndFormulaResults]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.HomebrewServiceSearchTests testSearchWithBlankQueryReturnsNoResultsWithoutInvokingProcess]' started.
+Test Case '-[AppPackageBuilderTests.HomebrewServiceSearchTests testSearchWithBlankQueryReturnsNoResultsWithoutInvokingProcess]' passed (0.000 seconds).
+Test Suite 'HomebrewServiceSearchTests' passed at 2026-12-09 15:18:34.642.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'IntuneBrowserSignInScriptTests' started at 2026-12-09 15:18:34.642.
+Test Case '-[AppPackageBuilderTests.IntuneBrowserSignInScriptTests testBrowserSignInFlowAgainstFakeEndpoints]' started.
+Test Case '-[AppPackageBuilderTests.IntuneBrowserSignInScriptTests testBrowserSignInFlowAgainstFakeEndpoints]' passed (3.066 seconds).
+Test Suite 'IntuneBrowserSignInScriptTests' passed at 2026-12-09 15:18:37.708.
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.066 (3.067) seconds
+Test Suite 'IntuneSessionServiceTests' started at 2026-12-09 15:18:37.708.
+Test Case '-[AppPackageBuilderTests.IntuneSessionServiceTests testRoundTripLogsAndFailure]' started.
+Test Case '-[AppPackageBuilderTests.IntuneSessionServiceTests testRoundTripLogsAndFailure]' passed (0.046 seconds).
+Test Case '-[AppPackageBuilderTests.IntuneSessionServiceTests testWorkerDeathFailsPendingRequestAndRestarts]' started.
+Test Case '-[AppPackageBuilderTests.IntuneSessionServiceTests testWorkerDeathFailsPendingRequestAndRestarts]' passed (0.044 seconds).
+Test Suite 'IntuneSessionServiceTests' passed at 2026-12-09 15:18:37.799.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.090 (0.090) seconds
+Test Suite 'IntuneSignInTests' started at 2026-12-09 15:18:37.799.
+Test Case '-[AppPackageBuilderTests.IntuneSignInTests testCancelSignInEndsQuietlyWithoutAnError]' started.
+Test Case '-[AppPackageBuilderTests.IntuneSignInTests testCancelSignInEndsQuietlyWithoutAnError]' passed (0.048 seconds).
+Test Case '-[AppPackageBuilderTests.IntuneSignInTests testFriendlyMessagesTellTheUserWhatToDo]' started.
+Test Case '-[AppPackageBuilderTests.IntuneSignInTests testFriendlyMessagesTellTheUserWhatToDo]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.IntuneSignInTests testInteractiveSignInPassesAnOptionalClientId]' started.
+Test Case '-[AppPackageBuilderTests.IntuneSignInTests testInteractiveSignInPassesAnOptionalClientId]' passed (0.027 seconds).
+Test Case '-[AppPackageBuilderTests.IntuneSignInTests testSignInTimesOutWithAClearMessageAndStopsTheWorker]' started.
+Test Case '-[AppPackageBuilderTests.IntuneSignInTests testSignInTimesOutWithAClearMessageAndStopsTheWorker]' passed (0.127 seconds).
+Test Case '-[AppPackageBuilderTests.IntuneSignInTests testUnknownErrorsPassThroughUnchanged]' started.
+Test Case '-[AppPackageBuilderTests.IntuneSignInTests testUnknownErrorsPassThroughUnchanged]' passed (0.001 seconds).
+Test Suite 'IntuneSignInTests' passed at 2026-12-09 15:18:38.002.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.202 (0.203) seconds
+Test Suite 'IntuneViewModelTests' started at 2026-12-09 15:18:38.002.
+Test Case '-[AppPackageBuilderTests.IntuneViewModelTests testConnectSendsSecretOnlyInRequestAndClearsIt]' started.
+Test Case '-[AppPackageBuilderTests.IntuneViewModelTests testConnectSendsSecretOnlyInRequestAndClearsIt]' passed (0.029 seconds).
+Test Case '-[AppPackageBuilderTests.IntuneViewModelTests testDisconnectStopsSession]' started.
+Test Case '-[AppPackageBuilderTests.IntuneViewModelTests testDisconnectStopsSession]' passed (0.033 seconds).
+Test Case '-[AppPackageBuilderTests.IntuneViewModelTests testDnsFailureShortCircuitsBeforeSignIn]' started.
+Test Case '-[AppPackageBuilderTests.IntuneViewModelTests testDnsFailureShortCircuitsBeforeSignIn]' passed (0.028 seconds).
+Test Case '-[AppPackageBuilderTests.IntuneViewModelTests testScanFindsWinTunerLayoutAtAnyDepthAndDerivesRoot]' started.
+Test Case '-[AppPackageBuilderTests.IntuneViewModelTests testScanFindsWinTunerLayoutAtAnyDepthAndDerivesRoot]' passed (0.006 seconds).
+Test Case '-[AppPackageBuilderTests.IntuneViewModelTests testSettingsPersistWithoutSecret]' started.
+Test Case '-[AppPackageBuilderTests.IntuneViewModelTests testSettingsPersistWithoutSecret]' passed (0.004 seconds).
+Test Case '-[AppPackageBuilderTests.IntuneViewModelTests testUpdateRequiresConfirmationAndUpdateAvailable]' started.
+Test Case '-[AppPackageBuilderTests.IntuneViewModelTests testUpdateRequiresConfirmationAndUpdateAvailable]' passed (0.028 seconds).
+Test Case '-[AppPackageBuilderTests.IntuneViewModelTests testUploadNeedsSelectionAndSendsDiscoveredRootAfterConfirm]' started.
+Test Case '-[AppPackageBuilderTests.IntuneViewModelTests testUploadNeedsSelectionAndSendsDiscoveredRootAfterConfirm]' passed (0.053 seconds).
+Test Suite 'IntuneViewModelTests' passed at 2026-12-09 15:18:38.183.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.180 (0.181) seconds
+Test Suite 'IntuneWorkerMessageTests' started at 2026-12-09 15:18:38.183.
+Test Case '-[AppPackageBuilderTests.IntuneWorkerMessageTests testParsesLogResultAndRaw]' started.
+Test Case '-[AppPackageBuilderTests.IntuneWorkerMessageTests testParsesLogResultAndRaw]' passed (0.001 seconds).
+Test Suite 'IntuneWorkerMessageTests' passed at 2026-12-09 15:18:38.183.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'KeychainStoreTests' started at 2026-12-09 15:18:38.183.
+Test Case '-[AppPackageBuilderTests.KeychainStoreTests testDeleteOfNeverSetAccountDoesNotThrow]' started.
+Test Case '-[AppPackageBuilderTests.KeychainStoreTests testDeleteOfNeverSetAccountDoesNotThrow]' passed (0.008 seconds).
+Test Case '-[AppPackageBuilderTests.KeychainStoreTests testDeleteRemovesTheSecret]' started.
+Test Case '-[AppPackageBuilderTests.KeychainStoreTests testDeleteRemovesTheSecret]' passed (0.027 seconds).
+Test Case '-[AppPackageBuilderTests.KeychainStoreTests testDifferentAccountsUnderSameServiceDoNotCollide]' started.
+Test Case '-[AppPackageBuilderTests.KeychainStoreTests testDifferentAccountsUnderSameServiceDoNotCollide]' passed (0.059 seconds).
+Test Case '-[AppPackageBuilderTests.KeychainStoreTests testGetForNeverSetAccountReturnsNilRatherThanThrowing]' started.
+Test Case '-[AppPackageBuilderTests.KeychainStoreTests testGetForNeverSetAccountReturnsNilRatherThanThrowing]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.KeychainStoreTests testSetThenGetRoundTripsTheSecret]' started.
+Test Case '-[AppPackageBuilderTests.KeychainStoreTests testSetThenGetRoundTripsTheSecret]' passed (0.017 seconds).
+Test Case '-[AppPackageBuilderTests.KeychainStoreTests testSetTwiceUpdatesRatherThanDuplicating]' started.
+Test Case '-[AppPackageBuilderTests.KeychainStoreTests testSetTwiceUpdatesRatherThanDuplicating]' passed (0.030 seconds).
+Test Suite 'KeychainStoreTests' passed at 2026-12-09 15:18:38.327.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.143 (0.144) seconds
+Test Suite 'LocalInstallerTests' started at 2026-12-09 15:18:38.327.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testCommandValidationRejectsShellOperators]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testCommandValidationRejectsShellOperators]' passed (0.003 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testCreateProducesDocumentedContainer]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testCreateProducesDocumentedContainer]' passed (0.070 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testCreateRejectsBadSetupFilesAndMissingSource]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testCreateRejectsBadSetupFilesAndMissingSource]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testEncryptThenVerifyRoundTrip_AcrossChunkBoundaries]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testEncryptThenVerifyRoundTrip_AcrossChunkBoundaries]' passed (0.424 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testExePackageHasNoMsiInfo]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testExePackageHasNoMsiInfo]' passed (0.052 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testExeTechnologyAndUnknownAreNeverGuessed]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testExeTechnologyAndUnknownAreNeverGuessed]' passed (0.004 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testFileNameHeuristics]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testFileNameHeuristics]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testInspectorFillsUninstallAndDetectionFromTheMSI]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testInspectorFillsUninstallAndDetectionFromTheMSI]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testMSIPackageEmbedsMsiInfoSoThePortalCanPrefillProgram]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testMSIPackageEmbedsMsiInfoSoThePortalCanPrefillProgram]' passed (0.046 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testMSIReaderReadsPropertiesFromTheFileItself]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testMSIReaderReadsPropertiesFromTheFileItself]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testMSIStreamNameCodecRoundTrips]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testMSIStreamNameCodecRoundTrips]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testOutputNamingIsSanitised]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testOutputNamingIsSanitised]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testPackagingAnMSIUsesTheProductCodeForUninstallAndWritesDetection]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testPackagingAnMSIUsesTheProductCodeForUninstallAndWritesDetection]' passed (0.031 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testRealInstallersFromEnvironment]' started.
+/Users/AvinashVerma/Automation Dashboard/Apps Package Builder/Tests/AppPackageBuilderTests/LocalInstallerTests.swift:148: -[AppPackageBuilderTests.LocalInstallerTests testRealInstallersFromEnvironment] : Test skipped - LOCAL_INSTALLER_SAMPLES not set
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testRealInstallersFromEnvironment]' skipped (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testRealMSIsMatchGroundTruth]' started.
+/Users/AvinashVerma/Automation Dashboard/Apps Package Builder/Tests/AppPackageBuilderTests/LocalInstallerTests.swift:218: -[AppPackageBuilderTests.LocalInstallerTests testRealMSIsMatchGroundTruth] : Test skipped - LOCAL_MSI_SAMPLES not set
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testRealMSIsMatchGroundTruth]' skipped (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testSinglefilePackagesOnlyTheChosenInstaller_AndWritesHonestMetadata]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testSinglefilePackagesOnlyTheChosenInstaller_AndWritesHonestMetadata]' passed (0.035 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testUnreadableMSIFallsBackHonestly]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testUnreadableMSIFallsBackHonestly]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testUnreadableMSIKeepsStandardInstallButNeverGuessesUninstall]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testUnreadableMSIKeepsStandardInstallButNeverGuessesUninstall]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testVerificationDetectsTampering]' started.
+Test Case '-[AppPackageBuilderTests.LocalInstallerTests testVerificationDetectsTampering]' passed (0.002 seconds).
+Test Suite 'LocalInstallerTests' passed at 2026-12-09 15:18:39.007.
+	 Executed 19 tests, with 2 tests skipped and 0 failures (0 unexpected) in 0.679 (0.680) seconds
+Test Suite 'MDMExportServiceTests' started at 2026-12-09 15:18:39.007.
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testExportRefusesToOverwriteExistingFolder]' started.
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testExportRefusesToOverwriteExistingFolder]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testGitOpsBundleHasManifestSummaryAndPerPayloadFiles]' started.
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testGitOpsBundleHasManifestSummaryAndPerPayloadFiles]' passed (0.005 seconds).
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testIntuneReadmeTellsAdminToUseDeviceChannel]' started.
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testIntuneReadmeTellsAdminToUseDeviceChannel]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testJamfExportWritesProfileApiXmlAndReadme]' started.
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testJamfExportWritesProfileApiXmlAndReadme]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testJamfXmlEscapesThePlistAndLeavesScopeEmpty]' started.
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testJamfXmlEscapesThePlistAndLeavesScopeEmpty]' passed (0.003 seconds).
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testKandjiAndIntuneWriteProfileAndReadme]' started.
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testKandjiAndIntuneWriteProfileAndReadme]' passed (0.005 seconds).
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testWorkspaceOneCustomSettingsHoldsBarePayloadDictionaries]' started.
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testWorkspaceOneCustomSettingsHoldsBarePayloadDictionaries]' passed (0.003 seconds).
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testWorkspaceOneExportWritesProfileCustomSettingsAndReadme]' started.
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testWorkspaceOneExportWritesProfileCustomSettingsAndReadme]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testWorkspaceOneReadmeMentionsDeviceProfile]' started.
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testWorkspaceOneReadmeMentionsDeviceProfile]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testWrittenProfileIsAValidPlist]' started.
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testWrittenProfileIsAValidPlist]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testXMLEscapeHandlesAllSpecialCharacters]' started.
+Test Case '-[AppPackageBuilderTests.MDMExportServiceTests testXMLEscapeHandlesAllSpecialCharacters]' passed (0.001 seconds).
+Test Suite 'MDMExportServiceTests' passed at 2026-12-09 15:18:39.037.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.029 (0.030) seconds
+Test Suite 'NewPackageViewModelSearchTests' started at 2026-12-09 15:18:39.037.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testBelowMinimumLengthDoesNotSearch]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testBelowMinimumLengthDoesNotSearch]' passed (0.523 seconds).
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testEmptyResultsSetsEmptyPhase]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testEmptyResultsSetsEmptyPhase]' passed (0.309 seconds).
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testEscapeDismissesResultsWithoutClearingQuery]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testEscapeDismissesResultsWithoutClearingQuery]' passed (0.323 seconds).
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testMissingHomebrewSurfacesClearError]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testMissingHomebrewSurfacesClearError]' passed (0.325 seconds).
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testMoveHighlightWrapsAroundResults]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testMoveHighlightWrapsAroundResults]' passed (0.327 seconds).
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testRapidRetypingCancelsEarlierDebouncedSearch]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testRapidRetypingCancelsEarlierDebouncedSearch]' passed (0.308 seconds).
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testResultsCanIncludeBothCasksAndFormulas]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testResultsCanIncludeBothCasksAndFormulas]' passed (0.330 seconds).
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testReTriggeringSearchAfterSelectionDoesNotRefetch]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testReTriggeringSearchAfterSelectionDoesNotRefetch]' passed (0.526 seconds).
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testSearchIsDebouncedBeforeHittingTheService]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testSearchIsDebouncedBeforeHittingTheService]' passed (0.320 seconds).
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testSearchQueryBindingUpdates]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testSearchQueryBindingUpdates]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testSelectingResultKeepsExistingVersionWhenHomebrewReportsUnknown]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testSelectingResultKeepsExistingVersionWhenHomebrewReportsUnknown]' passed (0.026 seconds).
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testSelectingResultPopulatesConfigurationAndClearsResults]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testSelectingResultPopulatesConfigurationAndClearsResults]' passed (0.024 seconds).
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testSelectingResultSanitizesVersionForCommaSeparatedCaskVersions]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testSelectingResultSanitizesVersionForCommaSeparatedCaskVersions]' passed (0.025 seconds).
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testServiceFailureSurfacesAsErrorPhase]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testServiceFailureSurfacesAsErrorPhase]' passed (0.314 seconds).
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testStaleSlowSearchNeverOverwritesNewerFasterResult]' started.
+Test Case '-[AppPackageBuilderTests.NewPackageViewModelSearchTests testStaleSlowSearchNeverOverwritesNewerFasterResult]' passed (1.091 seconds).
+Test Suite 'NewPackageViewModelSearchTests' passed at 2026-12-09 15:18:43.813.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 4.772 (4.776) seconds
+Test Suite 'OfflineKitGeneratorTests' started at 2026-12-09 15:18:43.813.
+Test Case '-[AppPackageBuilderTests.OfflineKitGeneratorTests testKitContents]' started.
+Test Case '-[AppPackageBuilderTests.OfflineKitGeneratorTests testKitContents]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.OfflineKitGeneratorTests testNonVisualStudioAndUnsafeInputRejected]' started.
+Test Case '-[AppPackageBuilderTests.OfflineKitGeneratorTests testNonVisualStudioAndUnsafeInputRejected]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.OfflineKitGeneratorTests testWriteCreatesFiles]' started.
+Test Case '-[AppPackageBuilderTests.OfflineKitGeneratorTests testWriteCreatesFiles]' passed (0.007 seconds).
+Test Suite 'OfflineKitGeneratorTests' passed at 2026-12-09 15:18:43.823.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
+Test Suite 'OpenPullRequestScriptTests' started at 2026-12-09 15:18:43.823.
+Test Case '-[AppPackageBuilderTests.OpenPullRequestScriptTests testGitOpsExportWritesAnExecutableScript]' started.
+Test Case '-[AppPackageBuilderTests.OpenPullRequestScriptTests testGitOpsExportWritesAnExecutableScript]' passed (0.011 seconds).
+Test Case '-[AppPackageBuilderTests.OpenPullRequestScriptTests testScriptQuotesTheAppNameAndNeverInterpolatesItBare]' started.
+Test Case '-[AppPackageBuilderTests.OpenPullRequestScriptTests testScriptQuotesTheAppNameAndNeverInterpolatesItBare]' passed (0.000 seconds).
+Test Suite 'OpenPullRequestScriptTests' passed at 2026-12-09 15:18:43.834.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'PPPCPolicyTests' started at 2026-12-09 15:18:43.834.
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testCameraAllowIsRejectedInsteadOfEmittingAnIgnoredRule]' started.
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testCameraAllowIsRejectedInsteadOfEmittingAnIgnoredRule]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testCameraAndMicrophoneAreDenyOnly]' started.
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testCameraAndMicrophoneAreDenyOnly]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testCameraDenyIsAccepted]' started.
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testCameraDenyIsAccepted]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testEveryPresetProducesAnExportablePPPCPayload]' started.
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testEveryPresetProducesAnExportablePPPCPayload]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testMinimalPromptsNeverGrantsHighRiskServices]' started.
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testMinimalPromptsNeverGrantsHighRiskServices]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testRecommendedDeniesUndeclaredPersonalDataOnly]' started.
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testRecommendedDeniesUndeclaredPersonalDataOnly]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testScreenRecordingAndInputMonitoringOfferStandardUserApproval]' started.
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testScreenRecordingAndInputMonitoringOfferStandardUserApproval]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testScreenRecordingSilentAllowIsRejected]' started.
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testScreenRecordingSilentAllowIsRejected]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testStandardUserApprovalEmitsAuthorizationKey]' started.
+Test Case '-[AppPackageBuilderTests.PPPCPolicyTests testStandardUserApprovalEmitsAuthorizationKey]' passed (0.000 seconds).
+Test Suite 'PPPCPolicyTests' passed at 2026-12-09 15:18:43.836.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'PackageBuilderServiceIntegrationTests' started at 2026-12-09 15:18:43.836.
+Test Case '-[AppPackageBuilderTests.PackageBuilderServiceIntegrationTests testBuildProducesInspectableManifestAndReport]' started.
+Test Case '-[AppPackageBuilderTests.PackageBuilderServiceIntegrationTests testBuildProducesInspectableManifestAndReport]' passed (0.157 seconds).
+Test Suite 'PackageBuilderServiceIntegrationTests' passed at 2026-12-09 15:18:43.992.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.157 (0.157) seconds
+Test Suite 'PackageConfigurationTests' started at 2026-12-09 15:18:43.992.
+Test Case '-[AppPackageBuilderTests.PackageConfigurationTests testDraftFailsValidationUntilFieldsAreFilled]' started.
+Test Case '-[AppPackageBuilderTests.PackageConfigurationTests testDraftFailsValidationUntilFieldsAreFilled]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PackageConfigurationTests testFullyConfiguredPasses]' started.
+Test Case '-[AppPackageBuilderTests.PackageConfigurationTests testFullyConfiguredPasses]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PackageConfigurationTests testLatestRequiredVersionSkipsVersionValidation]' started.
+Test Case '-[AppPackageBuilderTests.PackageConfigurationTests testLatestRequiredVersionSkipsVersionValidation]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PackageConfigurationTests testStateTransitionLogic]' started.
+Test Case '-[AppPackageBuilderTests.PackageConfigurationTests testStateTransitionLogic]' passed (0.000 seconds).
+Test Suite 'PackageConfigurationTests' passed at 2026-12-09 15:18:43.994.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PackageInspectorServiceTests' started at 2026-12-09 15:18:43.994.
+Test Case '-[AppPackageBuilderTests.PackageInspectorServiceTests testInspectParsesIdentifierVersionAndInstallLocation]' started.
+Test Case '-[AppPackageBuilderTests.PackageInspectorServiceTests testInspectParsesIdentifierVersionAndInstallLocation]' passed (0.004 seconds).
+Test Case '-[AppPackageBuilderTests.PackageInspectorServiceTests testInspectReportsUnsignedWhenCheckSignatureIsEmpty]' started.
+Test Case '-[AppPackageBuilderTests.PackageInspectorServiceTests testInspectReportsUnsignedWhenCheckSignatureIsEmpty]' passed (0.004 seconds).
+Test Case '-[AppPackageBuilderTests.PackageInspectorServiceTests testInspectSurfacesExpandFailureAsError]' started.
+Test Case '-[AppPackageBuilderTests.PackageInspectorServiceTests testInspectSurfacesExpandFailureAsError]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.PackageInspectorServiceTests testInspectThrowsWhenPackageDoesNotExist]' started.
+Test Case '-[AppPackageBuilderTests.PackageInspectorServiceTests testInspectThrowsWhenPackageDoesNotExist]' passed (0.000 seconds).
+Test Suite 'PackageInspectorServiceTests' passed at 2026-12-09 15:18:44.003.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds
+Test Suite 'PackageOutputPathingTests' started at 2026-12-09 15:18:44.003.
+Test Case '-[AppPackageBuilderTests.PackageOutputPathingTests testExpectedPathIsAppSubfolderWithNameAndVersionNoInstallerSuffix]' started.
+Test Case '-[AppPackageBuilderTests.PackageOutputPathingTests testExpectedPathIsAppSubfolderWithNameAndVersionNoInstallerSuffix]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PackageOutputPathingTests testFallsBackToTokenWhenNameSanitizesToNothing]' started.
+Test Case '-[AppPackageBuilderTests.PackageOutputPathingTests testFallsBackToTokenWhenNameSanitizesToNothing]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PackageOutputPathingTests testMainActionsBarAndPackageBuilderServiceAgreeOnTheSamePath]' started.
+Test Case '-[AppPackageBuilderTests.PackageOutputPathingTests testMainActionsBarAndPackageBuilderServiceAgreeOnTheSamePath]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PackageOutputPathingTests testReturnsNilForUncanonicalizableOutputDirectory]' started.
+Test Case '-[AppPackageBuilderTests.PackageOutputPathingTests testReturnsNilForUncanonicalizableOutputDirectory]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PackageOutputPathingTests testSanitizesSpacesAndUnsafeCharactersInApplicationName]' started.
+Test Case '-[AppPackageBuilderTests.PackageOutputPathingTests testSanitizesSpacesAndUnsafeCharactersInApplicationName]' passed (0.000 seconds).
+Test Suite 'PackageOutputPathingTests' passed at 2026-12-09 15:18:44.004.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PathValidatorTests' started at 2026-12-09 15:18:44.004.
+Test Case '-[AppPackageBuilderTests.PathValidatorTests testContainmentPasses]' started.
+Test Case '-[AppPackageBuilderTests.PathValidatorTests testContainmentPasses]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PathValidatorTests testContainmentRejectsEscape]' started.
+Test Case '-[AppPackageBuilderTests.PathValidatorTests testContainmentRejectsEscape]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PathValidatorTests testExpandsTilde]' started.
+Test Case '-[AppPackageBuilderTests.PathValidatorTests testExpandsTilde]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PathValidatorTests testRejectsRoot]' started.
+Test Case '-[AppPackageBuilderTests.PathValidatorTests testRejectsRoot]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PathValidatorTests testRemoveContentsSafelyDeletesWithinRoot]' started.
+Test Case '-[AppPackageBuilderTests.PathValidatorTests testRemoveContentsSafelyDeletesWithinRoot]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.PathValidatorTests testRemoveContentsSafelyRefusesOutsideRoot]' started.
+Test Case '-[AppPackageBuilderTests.PathValidatorTests testRemoveContentsSafelyRefusesOutsideRoot]' passed (0.000 seconds).
+Test Suite 'PathValidatorTests' passed at 2026-12-09 15:18:44.007.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ProfileGeneratorServiceTests' started at 2026-12-09 15:18:44.007.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testCombinedMobileconfigContainsAllPayloads]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testCombinedMobileconfigContainsAllPayloads]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testCombinedMobileconfigRejectsEmptyPayloadList]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testCombinedMobileconfigRejectsEmptyPayloadList]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testCustomPreferencesAcceptsAllSupportedTypes]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testCustomPreferencesAcceptsAllSupportedTypes]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testCustomPreferencesRejectsUnparseableValues]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testCustomPreferencesRejectsUnparseableValues]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testDetectsConflictingPPPCDecisions]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testDetectsConflictingPPPCDecisions]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testEveryPPPCServiceDeclaresDisplayNameAndExplanation]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testEveryPPPCServiceDeclaresDisplayNameAndExplanation]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testGeneratesNotificationsPayload]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testGeneratesNotificationsPayload]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testGeneratesValidPPPCPayload]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testGeneratesValidPPPCPayload]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testGenerationBlockedWhenConflictsExist]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testGenerationBlockedWhenConflictsExist]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testKnownVendorGeneratesUpdatePayload]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testKnownVendorGeneratesUpdatePayload]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testManagedByVendorPolicyNeverGeneratesAPayload]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testManagedByVendorPolicyNeverGeneratesAPayload]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testNoConflictWhenDecisionsAgreeOrAreUnset]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testNoConflictWhenDecisionsAgreeOrAreUnset]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testNotificationsMissingBundleIdentifierThrows]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testNotificationsMissingBundleIdentifierThrows]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testPPPCMissingBundleIdentifierThrows]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testPPPCMissingBundleIdentifierThrows]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testPPPCMissingCodeRequirementThrows]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testPPPCMissingCodeRequirementThrows]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testPPPCWithAppleEventsRequiresTarget]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testPPPCWithAppleEventsRequiresTarget]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testSystemExtensionPolicyMissingTeamIdentifierThrows]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testSystemExtensionPolicyMissingTeamIdentifierThrows]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testUnknownVendorRefusesToInventAPreference]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testUnknownVendorRefusesToInventAPreference]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testValidPlistPassesValidation]' started.
+Test Case '-[AppPackageBuilderTests.ProfileGeneratorServiceTests testValidPlistPassesValidation]' passed (0.000 seconds).
+Test Suite 'ProfileGeneratorServiceTests' passed at 2026-12-09 15:18:44.009.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ProfileLinterTests' started at 2026-12-09 15:18:44.009.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testAppleEventsWithoutTargetIsAnError]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testAppleEventsWithoutTargetIsAnError]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testAuthorizationKeyRequiresMacOS11]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testAuthorizationKeyRequiresMacOS11]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testCombinedProfileIsDeviceScoped]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testCombinedProfileIsDeviceScoped]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testDuplicatePayloadIdentifiersAreErrors]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testDuplicatePayloadIdentifiersAreErrors]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testEmptyProfileIsAnError]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testEmptyProfileIsAnError]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testFullDiskAccessAllowIsAHighRiskWarning]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testFullDiskAccessAllowIsAHighRiskWarning]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testGeneratedLoginItemsPayloadUsesRealTypeAndRuleTypes]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testGeneratedLoginItemsPayloadUsesRealTypeAndRuleTypes]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testGeneratedProfileHasNoErrors]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testGeneratedProfileHasNoErrors]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testHandBuiltCameraAllowIsAnError]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testHandBuiltCameraAllowIsAnError]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testInvalidLoginItemRuleTypeIsAnError]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testInvalidLoginItemRuleTypeIsAnError]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testInvalidUUIDIsAnError]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testInvalidUUIDIsAnError]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testIssuesAreSortedMostSevereFirst]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testIssuesAreSortedMostSevereFirst]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testMalformedTeamIDIsAWarning]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testMalformedTeamIDIsAWarning]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testManagedLoginItemsRequireMacOS13]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testManagedLoginItemsRequireMacOS13]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testMissingScopeOnPPPCIsAWarning]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testMissingScopeOnPPPCIsAWarning]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testRuleWithNoDecisionIsAnError]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testRuleWithNoDecisionIsAnError]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testUnknownPayloadTypeIsAWarning]' started.
+Test Case '-[AppPackageBuilderTests.ProfileLinterTests testUnknownPayloadTypeIsAWarning]' passed (0.000 seconds).
+Test Suite 'ProfileLinterTests' passed at 2026-12-09 15:18:44.011.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ProfileSigningServiceTests' started at 2026-12-09 15:18:44.011.
+Test Case '-[AppPackageBuilderTests.ProfileSigningServiceTests testParsesIdentitiesFromFindIdentityOutput]' started.
+Test Case '-[AppPackageBuilderTests.ProfileSigningServiceTests testParsesIdentitiesFromFindIdentityOutput]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileSigningServiceTests testRefusesToOverwriteAnExistingSignedFile]' started.
+Test Case '-[AppPackageBuilderTests.ProfileSigningServiceTests testRefusesToOverwriteAnExistingSignedFile]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileSigningServiceTests testRemovesTheOutputWhenVerificationFails]' started.
+Test Case '-[AppPackageBuilderTests.ProfileSigningServiceTests testRemovesTheOutputWhenVerificationFails]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileSigningServiceTests testSignsAndVerifiesWithoutTouchingTheOriginal]' started.
+Test Case '-[AppPackageBuilderTests.ProfileSigningServiceTests testSignsAndVerifiesWithoutTouchingTheOriginal]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.ProfileSigningServiceTests testSurfacesOnlyTheFirstLineOfASigningError]' started.
+Test Case '-[AppPackageBuilderTests.ProfileSigningServiceTests testSurfacesOnlyTheFirstLineOfASigningError]' passed (0.001 seconds).
+Test Suite 'ProfileSigningServiceTests' passed at 2026-12-09 15:18:44.018.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'PromptRedactorTests' started at 2026-12-09 15:18:44.018.
+Test Case '-[AppPackageBuilderTests.PromptRedactorTests testLeavesBundleIdentifiersAndFourPartVersionsAlone]' started.
+Test Case '-[AppPackageBuilderTests.PromptRedactorTests testLeavesBundleIdentifiersAndFourPartVersionsAlone]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PromptRedactorTests testRedactsCommonIdentifiers]' started.
+Test Case '-[AppPackageBuilderTests.PromptRedactorTests testRedactsCommonIdentifiers]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.PromptRedactorTests testTruncationKeepsTheEndOfTheLog]' started.
+Test Case '-[AppPackageBuilderTests.PromptRedactorTests testTruncationKeepsTheEndOfTheLog]' passed (0.000 seconds).
+Test Suite 'PromptRedactorTests' passed at 2026-12-09 15:18:44.018.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'ReportServiceTests' started at 2026-12-09 15:18:44.019.
+Test Case '-[AppPackageBuilderTests.ReportServiceTests testReportEscapesHTMLFromUntrustedFields]' started.
+Test Case '-[AppPackageBuilderTests.ReportServiceTests testReportEscapesHTMLFromUntrustedFields]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ReportServiceTests testReportIncludesManifestAndRequirementFacts]' started.
+Test Case '-[AppPackageBuilderTests.ReportServiceTests testReportIncludesManifestAndRequirementFacts]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ReportServiceTests testReportNotesUnavailableInspectionRatherThanFabricatingFacts]' started.
+Test Case '-[AppPackageBuilderTests.ReportServiceTests testReportNotesUnavailableInspectionRatherThanFabricatingFacts]' passed (0.000 seconds).
+Test Suite 'ReportServiceTests' passed at 2026-12-09 15:18:44.019.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SHA256VerifierTests' started at 2026-12-09 15:18:44.019.
+Test Case '-[AppPackageBuilderTests.SHA256VerifierTests testHashOfKnownFileMatchesIndependentlyComputedDigest]' started.
+Test Case '-[AppPackageBuilderTests.SHA256VerifierTests testHashOfKnownFileMatchesIndependentlyComputedDigest]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.SHA256VerifierTests testHashThrowsForMissingFile]' started.
+Test Case '-[AppPackageBuilderTests.SHA256VerifierTests testHashThrowsForMissingFile]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.SHA256VerifierTests testMatchesIsCaseInsensitive]' started.
+Test Case '-[AppPackageBuilderTests.SHA256VerifierTests testMatchesIsCaseInsensitive]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.SHA256VerifierTests testMismatchIsDetected]' started.
+Test Case '-[AppPackageBuilderTests.SHA256VerifierTests testMismatchIsDetected]' passed (0.001 seconds).
+Test Suite 'SHA256VerifierTests' passed at 2026-12-09 15:18:44.022.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ScriptGeneratorServiceTests' started at 2026-12-09 15:18:44.022.
+Test Case '-[AppPackageBuilderTests.ScriptGeneratorServiceTests testDetectionScriptChecksBundleVersionFallback]' started.
+Test Case '-[AppPackageBuilderTests.ScriptGeneratorServiceTests testDetectionScriptChecksBundleVersionFallback]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ScriptGeneratorServiceTests testGeneratorRejectsInvalidPackageIdentifier]' started.
+Test Case '-[AppPackageBuilderTests.ScriptGeneratorServiceTests testGeneratorRejectsInvalidPackageIdentifier]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ScriptGeneratorServiceTests testPostinstallHandlesNoConsoleUser]' started.
+Test Case '-[AppPackageBuilderTests.ScriptGeneratorServiceTests testPostinstallHandlesNoConsoleUser]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ScriptGeneratorServiceTests testPostinstallNeverUsesBashDashC]' started.
+Test Case '-[AppPackageBuilderTests.ScriptGeneratorServiceTests testPostinstallNeverUsesBashDashC]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ScriptGeneratorServiceTests testPostinstallQuotesTokenSafely]' started.
+Test Case '-[AppPackageBuilderTests.ScriptGeneratorServiceTests testPostinstallQuotesTokenSafely]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ScriptGeneratorServiceTests testPostinstallRejectsInvalidToken]' started.
+Test Case '-[AppPackageBuilderTests.ScriptGeneratorServiceTests testPostinstallRejectsInvalidToken]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ScriptGeneratorServiceTests testUninstallScriptStopsServiceForFormulaWithService]' started.
+Test Case '-[AppPackageBuilderTests.ScriptGeneratorServiceTests testUninstallScriptStopsServiceForFormulaWithService]' passed (0.000 seconds).
+Test Suite 'ScriptGeneratorServiceTests' passed at 2026-12-09 15:18:44.023.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SemanticVersionTests' started at 2026-12-09 15:18:44.023.
+Test Case '-[AppPackageBuilderTests.SemanticVersionTests testDifferingComponentCounts]' started.
+Test Case '-[AppPackageBuilderTests.SemanticVersionTests testDifferingComponentCounts]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.SemanticVersionTests testEqualVersions]' started.
+Test Case '-[AppPackageBuilderTests.SemanticVersionTests testEqualVersions]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.SemanticVersionTests testNewerVersion]' started.
+Test Case '-[AppPackageBuilderTests.SemanticVersionTests testNewerVersion]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.SemanticVersionTests testNonNumericFallsBackToLexicographic]' started.
+Test Case '-[AppPackageBuilderTests.SemanticVersionTests testNonNumericFallsBackToLexicographic]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.SemanticVersionTests testOlderVersion]' started.
+Test Case '-[AppPackageBuilderTests.SemanticVersionTests testOlderVersion]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.SemanticVersionTests testUnderscoreAndUnusualSeparators]' started.
+Test Case '-[AppPackageBuilderTests.SemanticVersionTests testUnderscoreAndUnusualSeparators]' passed (0.000 seconds).
+Test Suite 'SemanticVersionTests' passed at 2026-12-09 15:18:44.023.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'ShellEscapingTests' started at 2026-12-09 15:18:44.023.
+Test Case '-[AppPackageBuilderTests.ShellEscapingTests testAmpersandIsNotSpecialInsideSingleQuotes]' started.
+Test Case '-[AppPackageBuilderTests.ShellEscapingTests testAmpersandIsNotSpecialInsideSingleQuotes]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ShellEscapingTests testNoQuotingBreakout]' started.
+Test Case '-[AppPackageBuilderTests.ShellEscapingTests testNoQuotingBreakout]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ShellEscapingTests testPlistStringElement]' started.
+Test Case '-[AppPackageBuilderTests.ShellEscapingTests testPlistStringElement]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ShellEscapingTests testSingleQuoteEscaping]' started.
+Test Case '-[AppPackageBuilderTests.ShellEscapingTests testSingleQuoteEscaping]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ShellEscapingTests testXMLEscaping]' started.
+Test Case '-[AppPackageBuilderTests.ShellEscapingTests testXMLEscaping]' passed (0.000 seconds).
+Test Suite 'ShellEscapingTests' passed at 2026-12-09 15:18:44.024.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'TCCTelemetryTests' started at 2026-12-09 15:18:44.024.
+Test Case '-[AppPackageBuilderTests.TCCTelemetryTests testAggregationCountsDevicesAndFindingsMatchTheProfile]' started.
+Test Case '-[AppPackageBuilderTests.TCCTelemetryTests testAggregationCountsDevicesAndFindingsMatchTheProfile]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.TCCTelemetryTests testParserReadsPromptsAndResultsAndIgnoresOtherLines]' started.
+Test Case '-[AppPackageBuilderTests.TCCTelemetryTests testParserReadsPromptsAndResultsAndIgnoresOtherLines]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.TCCTelemetryTests testPseudonymIsStableAndHidesTheName]' started.
+Test Case '-[AppPackageBuilderTests.TCCTelemetryTests testPseudonymIsStableAndHidesTheName]' passed (0.000 seconds).
+Test Suite 'TCCTelemetryTests' passed at 2026-12-09 15:18:44.024.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'TroubleshootingChecksTests' started at 2026-12-09 15:18:44.024.
+Test Case '-[AppPackageBuilderTests.TroubleshootingChecksTests testCameraSymptomExplainsProfilesCannotGrantIt]' started.
+Test Case '-[AppPackageBuilderTests.TroubleshootingChecksTests testCameraSymptomExplainsProfilesCannotGrantIt]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.TroubleshootingChecksTests testPromptedDespiteAllowRuleIsFlaggedFromLogEvents]' started.
+Test Case '-[AppPackageBuilderTests.TroubleshootingChecksTests testPromptedDespiteAllowRuleIsFlaggedFromLogEvents]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.TroubleshootingChecksTests testSymptomMapsToScreenRecordingAndExplainsTheLimit]' started.
+Test Case '-[AppPackageBuilderTests.TroubleshootingChecksTests testSymptomMapsToScreenRecordingAndExplainsTheLimit]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.TroubleshootingChecksTests testUnsignedAppIsCalledOut]' started.
+Test Case '-[AppPackageBuilderTests.TroubleshootingChecksTests testUnsignedAppIsCalledOut]' passed (0.000 seconds).
+Test Suite 'TroubleshootingChecksTests' passed at 2026-12-09 15:18:44.025.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'UnifiedWinGetSearchServiceTests' started at 2026-12-09 15:18:44.025.
+Test Case '-[AppPackageBuilderTests.UnifiedWinGetSearchServiceTests testAuthoritativeResultWinsDuplicateID]' started.
+Test Case '-[AppPackageBuilderTests.UnifiedWinGetSearchServiceTests testAuthoritativeResultWinsDuplicateID]' passed (0.000 seconds).
+Test Suite 'UnifiedWinGetSearchServiceTests' passed at 2026-12-09 15:18:44.025.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'ValidatorsTests' started at 2026-12-09 15:18:44.025.
+Test Case '-[AppPackageBuilderTests.ValidatorsTests testInvalidIdentifiersRejected]' started.
+Test Case '-[AppPackageBuilderTests.ValidatorsTests testInvalidIdentifiersRejected]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ValidatorsTests testInvalidTokensRejected]' started.
+Test Case '-[AppPackageBuilderTests.ValidatorsTests testInvalidTokensRejected]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ValidatorsTests testInvalidVersionsRejected]' started.
+Test Case '-[AppPackageBuilderTests.ValidatorsTests testInvalidVersionsRejected]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ValidatorsTests testValidIdentifiersAccepted]' started.
+Test Case '-[AppPackageBuilderTests.ValidatorsTests testValidIdentifiersAccepted]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ValidatorsTests testValidTokensAccepted]' started.
+Test Case '-[AppPackageBuilderTests.ValidatorsTests testValidTokensAccepted]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.ValidatorsTests testValidVersionsAccepted]' started.
+Test Case '-[AppPackageBuilderTests.ValidatorsTests testValidVersionsAccepted]' passed (0.000 seconds).
+Test Suite 'ValidatorsTests' passed at 2026-12-09 15:18:44.026.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'WinGetCatalogViewModelSearchTests' started at 2026-12-09 15:18:44.026.
+Test Case '-[AppPackageBuilderTests.WinGetCatalogViewModelSearchTests testBlankQueryWithNoFiltersDoesNotSearch]' started.
+Test Case '-[AppPackageBuilderTests.WinGetCatalogViewModelSearchTests testBlankQueryWithNoFiltersDoesNotSearch]' passed (0.515 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetCatalogViewModelSearchTests testClearSearchCancelsPendingDebouncedSearch]' started.
+Test Case '-[AppPackageBuilderTests.WinGetCatalogViewModelSearchTests testClearSearchCancelsPendingDebouncedSearch]' passed (0.518 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetCatalogViewModelSearchTests testClientFailureSurfacesAsDisconnectedPhase]' started.
+Test Case '-[AppPackageBuilderTests.WinGetCatalogViewModelSearchTests testClientFailureSurfacesAsDisconnectedPhase]' passed (0.322 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetCatalogViewModelSearchTests testEmptyResultsSetsEmptyPhase]' started.
+Test Case '-[AppPackageBuilderTests.WinGetCatalogViewModelSearchTests testEmptyResultsSetsEmptyPhase]' passed (0.332 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetCatalogViewModelSearchTests testRapidRetypingCancelsEarlierDebouncedSearch]' started.
+Test Case '-[AppPackageBuilderTests.WinGetCatalogViewModelSearchTests testRapidRetypingCancelsEarlierDebouncedSearch]' passed (0.331 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetCatalogViewModelSearchTests testSearchIsDebouncedBeforeHittingTheClient]' started.
+Test Case '-[AppPackageBuilderTests.WinGetCatalogViewModelSearchTests testSearchIsDebouncedBeforeHittingTheClient]' passed (0.315 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetCatalogViewModelSearchTests testStaleSlowSearchNeverOverwritesNewerFasterResult]' started.
+Test Case '-[AppPackageBuilderTests.WinGetCatalogViewModelSearchTests testStaleSlowSearchNeverOverwritesNewerFasterResult]' passed (1.417 seconds).
+Test Suite 'WinGetCatalogViewModelSearchTests' passed at 2026-12-09 15:18:47.779.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 3.752 (3.754) seconds
+Test Suite 'WinGetCommandParserTests' started at 2026-12-09 15:18:47.780.
+Test Case '-[AppPackageBuilderTests.WinGetCommandParserTests testBasicInstallCommand]' started.
+Test Case '-[AppPackageBuilderTests.WinGetCommandParserTests testBasicInstallCommand]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetCommandParserTests testErrors]' started.
+Test Case '-[AppPackageBuilderTests.WinGetCommandParserTests testErrors]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetCommandParserTests testFlagsAndQuotedOverride]' started.
+Test Case '-[AppPackageBuilderTests.WinGetCommandParserTests testFlagsAndQuotedOverride]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetCommandParserTests testOverrideValueMayStartWithADash]' started.
+Test Case '-[AppPackageBuilderTests.WinGetCommandParserTests testOverrideValueMayStartWithADash]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetCommandParserTests testPositionalIdAndSourceIgnored]' started.
+Test Case '-[AppPackageBuilderTests.WinGetCommandParserTests testPositionalIdAndSourceIgnored]' passed (0.000 seconds).
+Test Suite 'WinGetCommandParserTests' passed at 2026-12-09 15:18:47.783.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'WinGetLocalSearchViewModelTests' started at 2026-12-09 15:18:47.783.
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testBlankQueryResetsToIdleWithoutCallingProviders]' started.
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testBlankQueryResetsToIdleWithoutCallingProviders]' passed (0.521 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testEmptyResultsSetsEmptyPhase]' started.
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testEmptyResultsSetsEmptyPhase]' passed (0.388 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testOfficialProviderOfflineErrorMapsToOfflinePhase]' started.
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testOfficialProviderOfflineErrorMapsToOfflinePhase]' passed (0.361 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testOfficialProviderOtherErrorMapsToErrorPhaseWithMessage]' started.
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testOfficialProviderOtherErrorMapsToErrorPhaseWithMessage]' passed (0.376 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testOfficialProviderRateLimitedErrorMapsToRateLimitedPhase]' started.
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testOfficialProviderRateLimitedErrorMapsToRateLimitedPhase]' passed (0.358 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testOptionalProviderIsCalledWhenEnabledAndQueryIsNotAnExactId]' started.
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testOptionalProviderIsCalledWhenEnabledAndQueryIsNotAnExactId]' passed (0.383 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testOptionalProviderIsNotCalledWhenDisabled]' started.
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testOptionalProviderIsNotCalledWhenDisabled]' passed (0.362 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testRapidRetypingCancelsEarlierDebouncedSearch]' started.
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testRapidRetypingCancelsEarlierDebouncedSearch]' passed (0.362 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testSearchIsDebouncedFor350msBeforeHittingProviders]' started.
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testSearchIsDebouncedFor350msBeforeHittingProviders]' passed (0.377 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testStaleSlowSearchNeverOverwritesNewerFasterResult]' started.
+Test Case '-[AppPackageBuilderTests.WinGetLocalSearchViewModelTests testStaleSlowSearchNeverOverwritesNewerFasterResult]' passed (1.178 seconds).
+Test Suite 'WinGetLocalSearchViewModelTests' passed at 2026-12-09 15:18:52.452.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 4.665 (4.669) seconds
+Test Suite 'WinGetManifestServiceTests' started at 2026-12-09 15:18:52.452.
+Test Case '-[AppPackageBuilderTests.WinGetManifestServiceTests testMalformedYamlThrowsMalformedManifestError]' started.
+Test Case '-[AppPackageBuilderTests.WinGetManifestServiceTests testMalformedYamlThrowsMalformedManifestError]' passed (0.003 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetManifestServiceTests testMissingInstallersKeyThrowsMalformedManifestError]' started.
+Test Case '-[AppPackageBuilderTests.WinGetManifestServiceTests testMissingInstallersKeyThrowsMalformedManifestError]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetManifestServiceTests testMissingLocaleManifestStillProducesAValidResultWithoutExpectedOutputName]' started.
+Test Case '-[AppPackageBuilderTests.WinGetManifestServiceTests testMissingLocaleManifestStillProducesAValidResultWithoutExpectedOutputName]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetManifestServiceTests testNonHttpsInstallerUrlIsRejected]' started.
+Test Case '-[AppPackageBuilderTests.WinGetManifestServiceTests testNonHttpsInstallerUrlIsRejected]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetManifestServiceTests testParsesX64InstallerFieldsFromRealisticManifestSchema]' started.
+Test Case '-[AppPackageBuilderTests.WinGetManifestServiceTests testParsesX64InstallerFieldsFromRealisticManifestSchema]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetManifestServiceTests testSelectsX86InstallerWhenX86Preferred]' started.
+Test Case '-[AppPackageBuilderTests.WinGetManifestServiceTests testSelectsX86InstallerWhenX86Preferred]' passed (0.001 seconds).
+Test Suite 'WinGetManifestServiceTests' passed at 2026-12-09 15:18:52.461.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'WinGetUpdateGeneratorTests' started at 2026-12-09 15:18:52.461.
+Test Case '-[AppPackageBuilderTests.WinGetUpdateGeneratorTests testDetectionRecommendation]' started.
+Test Case '-[AppPackageBuilderTests.WinGetUpdateGeneratorTests testDetectionRecommendation]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetUpdateGeneratorTests testDumpForParsing]' started.
+Test Case '-[AppPackageBuilderTests.WinGetUpdateGeneratorTests testDumpForParsing]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetUpdateGeneratorTests testMetadataIsValidJSONAndNeverClaimsWindowsTested]' started.
+Test Case '-[AppPackageBuilderTests.WinGetUpdateGeneratorTests testMetadataIsValidJSONAndNeverClaimsWindowsTested]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetUpdateGeneratorTests testNamingCommandsAndLogPath]' started.
+Test Case '-[AppPackageBuilderTests.WinGetUpdateGeneratorTests testNamingCommandsAndLogPath]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetUpdateGeneratorTests testScriptSafeguards]' started.
+Test Case '-[AppPackageBuilderTests.WinGetUpdateGeneratorTests testScriptSafeguards]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetUpdateGeneratorTests testUpdateOnlyVersusInstallOrUpdate]' started.
+Test Case '-[AppPackageBuilderTests.WinGetUpdateGeneratorTests testUpdateOnlyVersusInstallOrUpdate]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinGetUpdateGeneratorTests testValidationAndInjectionResistance]' started.
+Test Case '-[AppPackageBuilderTests.WinGetUpdateGeneratorTests testValidationAndInjectionResistance]' passed (0.002 seconds).
+Test Suite 'WinGetUpdateGeneratorTests' passed at 2026-12-09 15:18:52.469.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'WinTunerCommandRunnerTests' started at 2026-12-09 15:18:52.469.
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testCancellationMidRunDoesNotProduceACompletedResult]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testCancellationMidRunDoesNotProduceACompletedResult]' passed (0.051 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testCheckDependenciesBuildsExactArgv]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testCheckDependenciesBuildsExactArgv]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testCheckDependenciesDecodesCannedJSONStdout]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testCheckDependenciesDecodesCannedJSONStdout]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testCheckDependenciesNonZeroNonTwoExitCodeThrowsCommandFailed]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testCheckDependenciesNonZeroNonTwoExitCodeThrowsCommandFailed]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testIsCancelledClosureAbortsBeforeInvokingTheProcess]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testIsCancelledClosureAbortsBeforeInvokingTheProcess]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testNonZeroExitCodeThrowsCommandFailedRatherThanReturningSuccess]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testNonZeroExitCodeThrowsCommandFailedRatherThanReturningSuccess]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testPackageBuildsExactArgvWithAllOptionalFlags]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testPackageBuildsExactArgvWithAllOptionalFlags]' passed (0.006 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testPackageCreatesExpandedApplicationOutputDirectoryBeforeLaunchingBridge]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testPackageCreatesExpandedApplicationOutputDirectoryBeforeLaunchingBridge]' passed (0.005 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testPackageOmitsOptionalFlagsWhenNotSet]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testPackageOmitsOptionalFlagsWhenNotSet]' passed (0.004 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testPackageSavesDownloadedInstallerBesideIntunePackageAndReportsIt]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testPackageSavesDownloadedInstallerBesideIntunePackageAndReportsIt]' passed (0.004 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testPackageSkipsInstallerDownloadWhenDisabled]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerCommandRunnerTests testPackageSkipsInstallerDownloadWhenDisabled]' passed (0.001 seconds).
+Test Suite 'WinTunerCommandRunnerTests' passed at 2026-12-09 15:18:52.544.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.074 (0.075) seconds
+Test Suite 'WinTunerOutputNamingTests' started at 2026-12-09 15:18:52.544.
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testApplicationOutputDirectoryExpandsHomeDirectory]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testApplicationOutputDirectoryExpandsHomeDirectory]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testApplicationOutputDirectoryFallsBackToPackageId]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testApplicationOutputDirectoryFallsBackToPackageId]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testApplicationOutputDirectoryUsesSanitizedApplicationName]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testApplicationOutputDirectoryUsesSanitizedApplicationName]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testDefaultOutputDirectoryIsWindowsPackagesFolderOnDesktop]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testDefaultOutputDirectoryIsWindowsPackagesFolderOnDesktop]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testNextAvailableURLHandlesExtensionlessFileNames]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testNextAvailableURLHandlesExtensionlessFileNames]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testNextAvailableURLReturnsProposedURLUnchangedWhenNothingExists]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testNextAvailableURLReturnsProposedURLUnchangedWhenNothingExists]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testNextAvailableURLSkipsMultipleExistingSuffixes]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testNextAvailableURLSkipsMultipleExistingSuffixes]' passed (0.004 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testNextAvailableURLSuffixesOnSingleCollision]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testNextAvailableURLSuffixesOnSingleCollision]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testSanitizedFileNameFallsBackWhenApplicationNameSanitizesToEmpty]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testSanitizedFileNameFallsBackWhenApplicationNameSanitizesToEmpty]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testSanitizedFileNameHandlesUnicodeAndPunctuation]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testSanitizedFileNameHandlesUnicodeAndPunctuation]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testSanitizedFileNameReplacesSpacesAndStripsSpecialCharacters]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testSanitizedFileNameReplacesSpacesAndStripsSpecialCharacters]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testSanitizedFileNameStripsLeadingDotsFromExtension]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerOutputNamingTests testSanitizedFileNameStripsLeadingDotsFromExtension]' passed (0.001 seconds).
+Test Suite 'WinTunerOutputNamingTests' passed at 2026-12-09 15:18:52.563.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.018 (0.019) seconds
+Test Suite 'WinTunerPreflightTests' started at 2026-12-09 15:18:52.563.
+Test Case '-[AppPackageBuilderTests.WinTunerPreflightTests testExeWithoutSwitchesNeedsAcknowledgement]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerPreflightTests testExeWithoutSwitchesNeedsAcknowledgement]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerPreflightTests testManifestSwitchesAreOk]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerPreflightTests testManifestSwitchesAreOk]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerPreflightTests testOversizeBlocks]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerPreflightTests testOversizeBlocks]' passed (0.000 seconds).
+Test Suite 'WinTunerPreflightTests' passed at 2026-12-09 15:18:52.563.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'WinTunerRuntimeEnvironmentTests' started at 2026-12-09 15:18:52.563.
+Test Case '-[AppPackageBuilderTests.WinTunerRuntimeEnvironmentTests testNoRuntimeInheritsEnvironmentUnchanged]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerRuntimeEnvironmentTests testNoRuntimeInheritsEnvironmentUnchanged]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerRuntimeEnvironmentTests testPlainTextKeepsRuntimeAndDisablesColor]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerRuntimeEnvironmentTests testPlainTextKeepsRuntimeAndDisablesColor]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerRuntimeEnvironmentTests testRuntimeDirectoryIsExported]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerRuntimeEnvironmentTests testRuntimeDirectoryIsExported]' passed (0.000 seconds).
+Test Suite 'WinTunerRuntimeEnvironmentTests' passed at 2026-12-09 15:18:52.564.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'WinTunerUpdateModeTests' started at 2026-12-09 15:18:52.564.
+Test Case '-[AppPackageBuilderTests.WinTunerUpdateModeTests testBuildWritesFilesAndOnlyAfterConfirm]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerUpdateModeTests testBuildWritesFilesAndOnlyAfterConfirm]' passed (0.027 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerUpdateModeTests testDefaultsToNewInstallAndBareIdNormalizes]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerUpdateModeTests testDefaultsToNewInstallAndBareIdNormalizes]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerUpdateModeTests testParserAcceptsUpgrade]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerUpdateModeTests testParserAcceptsUpgrade]' passed (0.000 seconds).
+Test Suite 'WinTunerUpdateModeTests' passed at 2026-12-09 15:18:52.591.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.027 (0.028) seconds
+Test Suite 'WinTunerVersionFallbackTests' started at 2026-12-09 15:18:52.591.
+Test Case '-[AppPackageBuilderTests.WinTunerVersionFallbackTests testAnsiStripperRemovesColorCodes]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerVersionFallbackTests testAnsiStripperRemovesColorCodes]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerVersionFallbackTests testCommandFailedMessageIsPlainAndFriendlyFor404]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerVersionFallbackTests testCommandFailedMessageIsPlainAndFriendlyFor404]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerVersionFallbackTests testFallbackReResolvesManifestSoInstallerMatchesPackagedVersion]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerVersionFallbackTests testFallbackReResolvesManifestSoInstallerMatchesPackagedVersion]' passed (0.003 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerVersionFallbackTests testFallbackSkipsInstallerDownloadIfLatestCannotBeResolved]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerVersionFallbackTests testFallbackSkipsInstallerDownloadIfLatestCannotBeResolved]' passed (0.002 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerVersionFallbackTests testInterruptedDownloadGetsFriendlyMessage]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerVersionFallbackTests testInterruptedDownloadGetsFriendlyMessage]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WinTunerVersionFallbackTests testNoFallbackKeepsRequestedVersionAndNeverCallsProvider]' started.
+Test Case '-[AppPackageBuilderTests.WinTunerVersionFallbackTests testNoFallbackKeepsRequestedVersionAndNeverCallsProvider]' passed (0.003 seconds).
+Test Suite 'WinTunerVersionFallbackTests' passed at 2026-12-09 15:18:52.599.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'WindowsBuildAgentClientTests' started at 2026-12-09 15:18:52.599.
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests test401MapsToUnauthorized]' started.
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests test401MapsToUnauthorized]' passed (0.004 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests test403AlsoMapsToUnauthorized]' started.
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests test403AlsoMapsToUnauthorized]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testConstructionRejectsMissingHost]' started.
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testConstructionRejectsMissingHost]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testHealthRequestSetsBearerAuthorizationHeader]' started.
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testHealthRequestSetsBearerAuthorizationHeader]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testHTTPSConstructionSucceeds]' started.
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testHTTPSConstructionSucceeds]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testHTTPSOnlyConstructionRejectsPlainHTTPBaseURL]' started.
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testHTTPSOnlyConstructionRejectsPlainHTTPBaseURL]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testMalformedJSONMapsToDecodingFailed]' started.
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testMalformedJSONMapsToDecodingFailed]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testSearchRequestNeverExposesTokenInURL]' started.
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testSearchRequestNeverExposesTokenInURL]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testServerErrorStatusMapsToServerErrorWithBody]' started.
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testServerErrorStatusMapsToServerErrorWithBody]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testTransportFailureMapsToUnreachable]' started.
+Test Case '-[AppPackageBuilderTests.WindowsBuildAgentClientTests testTransportFailureMapsToUnreachable]' passed (0.000 seconds).
+Test Suite 'WindowsBuildAgentClientTests' passed at 2026-12-09 15:18:52.607.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'WindowsDetectionGeneratorServiceTests' started at 2026-12-09 15:18:52.607.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testDollarExpansionIsEscapedInDoubleQuotedValues]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testDollarExpansionIsEscapedInDoubleQuotedValues]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testEveryComparatorMapsToItsPowerShellOperator]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testEveryComparatorMapsToItsPowerShellOperator]' passed (0.001 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testExplicitWow6432NodePathIsMappedToThe32BitView]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testExplicitWow6432NodePathIsMappedToThe32BitView]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testHklmRegistryValueChecksBothViewsAndUsesDotNetViewHelper]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testHklmRegistryValueChecksBothViewsAndUsesDotNetViewHelper]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testLegacySavedRulesStillDecode]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testLegacySavedRulesStillDecode]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testMsiFallbackCombinesProductCodeAndDisplayVersionWithOr]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testMsiFallbackCombinesProductCodeAndDisplayVersionWithOr]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testNewRulesRoundTripThroughCodable]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testNewRulesRoundTripThroughCodable]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testNonHklmRegistryPathKeepsLegacyRendering]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testNonHklmRegistryPathKeepsLegacyRendering]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testNonSoftwareHklmKeyReadsOnlyTheSharedView]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testNonSoftwareHklmKeyReadsOnlyTheSharedView]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testPerUserFileExistsStripsLocalAppDataPrefixAndRejectsTraversal]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testPerUserFileExistsStripsLocalAppDataPrefixAndRejectsTraversal]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testPerUserRegistryValueReadsLoadedHivesOnly]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testPerUserRegistryValueReadsLoadedHivesOnly]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testPerUserValuesAreEscaped]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testPerUserValuesAreEscaped]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testRegistryValueInViewRestrictsToOneView]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testRegistryValueInViewRestrictsToOneView]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testSingleQuotedVersionCannotBreakOutOfItsString]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testSingleQuotedVersionCannotBreakOutOfItsString]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testUninstallDisplayVersionRendersComparatorAndBothViews]' started.
+Test Case '-[AppPackageBuilderTests.WindowsDetectionGeneratorServiceTests testUninstallDisplayVersionRendersComparatorAndBothViews]' passed (0.000 seconds).
+Test Suite 'WindowsDetectionGeneratorServiceTests' passed at 2026-12-09 15:18:52.612.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'WindowsPackageJobServiceTests' started at 2026-12-09 15:18:52.612.
+Test Case '-[AppPackageBuilderTests.WindowsPackageJobServiceTests testAgentReportedCancelledPhaseThrowsCancelled]' started.
+Test Case '-[AppPackageBuilderTests.WindowsPackageJobServiceTests testAgentReportedCancelledPhaseThrowsCancelled]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsPackageJobServiceTests testCancellationCallsClientCancelJobAndThrowsCancelled]' started.
+Test Case '-[AppPackageBuilderTests.WindowsPackageJobServiceTests testCancellationCallsClientCancelJobAndThrowsCancelled]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsPackageJobServiceTests testDownloadPollsUntilCompletedPhase]' started.
+Test Case '-[AppPackageBuilderTests.WindowsPackageJobServiceTests testDownloadPollsUntilCompletedPhase]' passed (0.025 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsPackageJobServiceTests testJobFailedPhaseThrowsJobFailedError]' started.
+Test Case '-[AppPackageBuilderTests.WindowsPackageJobServiceTests testJobFailedPhaseThrowsJobFailedError]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsPackageJobServiceTests testPackageRejectsInvalidConfigurationWithoutSubmitting]' started.
+Test Case '-[AppPackageBuilderTests.WindowsPackageJobServiceTests testPackageRejectsInvalidConfigurationWithoutSubmitting]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsPackageJobServiceTests testPackageValidatesConfigurationBeforeSubmitting]' started.
+Test Case '-[AppPackageBuilderTests.WindowsPackageJobServiceTests testPackageValidatesConfigurationBeforeSubmitting]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsPackageJobServiceTests testTimeoutMapsToTimedOutAndCancelsTheJob]' started.
+Test Case '-[AppPackageBuilderTests.WindowsPackageJobServiceTests testTimeoutMapsToTimedOutAndCancelsTheJob]' passed (0.038 seconds).
+Test Suite 'WindowsPackageJobServiceTests' passed at 2026-12-09 15:18:52.676.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.064 (0.064) seconds
+Test Suite 'WindowsPackageNamingServiceTests' started at 2026-12-09 15:18:52.676.
+Test Case '-[AppPackageBuilderTests.WindowsPackageNamingServiceTests testCreatesSanitizedVerifiedName]' started.
+Test Case '-[AppPackageBuilderTests.WindowsPackageNamingServiceTests testCreatesSanitizedVerifiedName]' passed (0.000 seconds).
+Test Case '-[AppPackageBuilderTests.WindowsPackageNamingServiceTests testRejectsMissingVersionAndTraversalOverride]' started.
+Test Case '-[AppPackageBuilderTests.WindowsPackageNamingServiceTests testRejectsMissingVersionAndTraversalOverride]' passed (0.000 seconds).
+Test Suite 'WindowsPackageNamingServiceTests' passed at 2026-12-09 15:18:52.677.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'AppPackageBuilderTests.xctest' passed at 2026-12-09 15:18:52.677.
+	 Executed 388 tests, with 2 tests skipped and 0 failures (0 unexpected) in 18.963 (18.990) seconds
+Test Suite 'All tests' passed at 2026-12-09 15:18:52.677.
+	 Executed 388 tests, with 2 tests skipped and 0 failures (0 unexpected) in 18.963 (18.996) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

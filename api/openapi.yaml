@@ -26,6 +26,8 @@ tags:
     description: Append-only security and administrative event history.
   - name: Agent
     description: Device-agent connectivity and authenticated inventory reports.
+  - name: Log Analysis
+    description: Privacy-conscious endpoint-log analysis jobs, redacted results, export, and evidence-bound follow-up.
 paths:
   /health:
     get:
@@ -52,7 +54,7 @@ paths:
       operationId: submitAgentInventory
       description: Requires an Entra ID access token issued for the enrolled device with the agent:inventory scope. The service must bind device identity to tenant claims and record an audit event; do not trust tenant IDs from the request body.
       security:
-        - entraOIDC: [agent:inventory]
+        - entraOIDC: ['agent:inventory']
       requestBody:
         required: true
         content:
@@ -262,6 +264,147 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/AuditEvent' } }
                   nextCursor: { type: [string, 'null'] }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /log-analyses:
+    post:
+      tags: [Log Analysis]
+      summary: Submit endpoint logs for analysis
+      operationId: createLogAnalysis
+      description: Requires an authenticated tenant user. The service must reject unsupported formats and enforce compressed and expanded size limits, never execute uploaded content, redact sensitive values before any cloud model call, and avoid raw-log persistence unless saveHistory is explicitly true. ETL files must be converted to text or CSV before submission.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  minItems: 1
+                  maxItems: 10
+                  items: { type: string, format: binary }
+                source: { type: string, enum: [auto, intune, company_portal, endpoint_central, kandji, workspace_one, ninjaone, windows, macos, generic], default: auto }
+                platform: { type: string, enum: [auto, windows, macos], default: auto }
+                context:
+                  type: object
+                  properties:
+                    hostname: { type: string, maxLength: 255 }
+                    username: { type: string, maxLength: 255 }
+                    applicationName: { type: string, maxLength: 255 }
+                    ticketNumber: { type: string, maxLength: 128 }
+                saveHistory: { type: boolean, default: false }
+            encoding:
+              files:
+                contentType: application/octet-stream
+      responses:
+        '202':
+          description: Analysis queued; uploaded raw files are ephemeral unless explicitly saved under the separate history policy.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [analysisId, statusUrl, acceptedAt]
+                properties:
+                  analysisId: { type: string, format: uuid }
+                  statusUrl: { type: string }
+                  acceptedAt: { type: string, format: date-time }
+        '400': { description: Invalid multipart request or unsupported format }
+        '413': { description: Compressed or expanded upload size limit exceeded }
+        '422': { description: Unsupported or unreadable log content }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /log-analyses/{analysisId}:
+    get:
+      tags: [Log Analysis]
+      summary: Get analysis status and normalized results
+      operationId: getLogAnalysis
+      parameters:
+        - in: path
+          name: analysisId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Analysis status, progress, and completed normalized findings
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LogAnalysis' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /log-analyses/{analysisId}/export:
+    post:
+      tags: [Log Analysis]
+      summary: Export a redacted analysis report
+      operationId: exportLogAnalysis
+      parameters:
+        - in: path
+          name: analysisId
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [format]
+              properties:
+                format: { type: string, enum: [txt, json, pdf] }
+      responses:
+        '200':
+          description: Redacted report bytes
+          content:
+            text/plain: { schema: { type: string } }
+            application/json: { schema: { type: object, additionalProperties: true } }
+            application/pdf: { schema: { type: string, format: binary } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /log-analyses/{analysisId}/chat:
+    post:
+      tags: [Log Analysis]
+      summary: Ask an evidence-bound follow-up question
+      operationId: askLogAnalysisQuestion
+      description: The assistant must answer only from the analysis evidence, label assumptions, and state when the log does not establish a cause. Redact the question/context before any cloud provider call.
+      parameters:
+        - in: path
+          name: analysisId
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: { type: string, minLength: 1, maxLength: 4000 }
+      responses:
+        '200':
+          description: Evidence-grounded answer
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [answer, evidenceLineNumbers, assumptions]
+                properties:
+                  answer: { type: string }
+                  evidenceLineNumbers: { type: array, items: { type: integer, minimum: 1 } }
+                  assumptions: { type: array, items: { type: string } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /log-analyses/{analysisId}/save:
+    put:
+      tags: [Log Analysis]
+      summary: Explicitly save redacted analysis history
+      operationId: saveLogAnalysis
+      description: Stores normalized, redacted findings and metadata only. Raw logs are not persisted by this endpoint.
+      parameters:
+        - in: path
+          name: analysisId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Redacted history saved for the caller's tenant }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
 components:
   securitySchemes:
     entraOIDC:
@@ -376,3 +519,43 @@ components:
         outcome: { type: string, enum: [success, failure, denied, info] }
         occurredAt: { type: string, format: date-time }
         details: { type: object, additionalProperties: true }
+    LogAnalysis:
+      type: object
+      required: [id, status, progress, source, platform, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [queued, running, completed, failed] }
+        progress: { type: integer, minimum: 0, maximum: 100 }
+        stage: { type: [string, 'null'], enum: [validating, detecting, redacting, parsing, correlating, explaining, null] }
+        source: { type: string }
+        platform: { type: string, enum: [Windows, macOS, Unknown] }
+        createdAt: { type: string, format: date-time }
+        error: { type: [string, 'null'] }
+        result: { oneOf: [{ $ref: '#/components/schemas/LogAnalysisResult' }, { type: 'null' }] }
+    LogAnalysisResult:
+      type: object
+      required: [source, platform, lineCount, issues, timeline]
+      properties:
+        source: { type: string }
+        platform: { type: string, enum: [Windows, macOS, Unknown] }
+        lineCount: { type: integer, minimum: 0 }
+        issues: { type: array, items: { $ref: '#/components/schemas/LogIssue' } }
+        timeline: { type: array, items: { type: object, additionalProperties: true } }
+    LogIssue:
+      type: object
+      required: [severity, source, timestamp, category, rawMessage, simplifiedExplanation, probableCause, confidence, suggestedActions, evidenceLines]
+      properties:
+        severity: { type: string, enum: [Critical, High, Medium, Low, Informational] }
+        source: { type: string }
+        device: { type: string }
+        application: { type: string }
+        timestamp: { type: [string, 'null'], format: date-time }
+        errorCode: { type: [string, 'null'] }
+        category: { type: string }
+        rawMessage: { type: string, description: Redacted technical message }
+        simplifiedExplanation: { type: string }
+        probableCause: { type: string }
+        confidence: { type: string, enum: [High, Medium, Low] }
+        likelySide: { type: string }
+        suggestedActions: { type: array, items: { type: string } }
+        evidenceLines: { type: array, items: { type: object, required: [lineNumber, text], properties: { lineNumber: { type: integer, minimum: 1 }, text: { type: string } } } }

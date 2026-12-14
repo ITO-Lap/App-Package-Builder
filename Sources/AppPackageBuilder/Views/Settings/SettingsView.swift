@@ -3,6 +3,7 @@ import AppKit
 
 struct SettingsView: View {
     @EnvironmentObject private var settings: SettingsStore
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -11,12 +12,18 @@ struct SettingsView: View {
                 .padding(.bottom, 8)
             settingsForm
         }
-        .background(AppTheme.canvas)
+        .background(AppBackground())
         .navigationTitle("Settings")
     }
 
     private var settingsForm: some View {
         Form {
+            Section("Appearance") {
+                ThemePicker()
+                Text("Changes apply right away.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
             Section("Output") {
                 HStack {
                     TextField("Default Output Directory", text: $settings.defaultOutputDirectory)
@@ -53,10 +60,17 @@ struct SettingsView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
 
+            Section("User Guide") {
+                Text("A complete manual: every screen step by step, Windows detection rules, Intune sign-in, troubleshooting and compliance notes.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Button { openWindow(id: "help") } label: { Label("Open User Guide…", systemImage: "book") }
+            }
+
             Section("About") {
-                LabeledContent("Tool", value: "App Package Builder")
-                LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev")
-                LabeledContent("Developer", value: "Avinash Kumar Verma")
+                LabeledContent("App name", value: AppInfo.name)
+                LabeledContent("Version", value: AppInfo.versionDisplay)
+                LabeledContent("Developer", value: AppInfo.developer)
+                LabeledContent("Email") { Link(AppInfo.developerEmail, destination: AppInfo.supportMailURL) }
             }
         }
         .formStyle(.grouped)

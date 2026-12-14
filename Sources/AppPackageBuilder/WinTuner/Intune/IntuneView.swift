@@ -117,7 +117,7 @@ struct IntuneView: View {
                 }
                 HStack {
                     Button("Connect") { viewModel.connect() }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.interactiveProminent)
                         .disabled(!viewModel.canConnect)
                     if viewModel.connection == .connecting {
                         ProgressView().controlSize(.small)

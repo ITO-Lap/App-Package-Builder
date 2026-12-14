@@ -1,0 +1,3 @@
+2026-11-18 10:14:03.000Z mdmclient: InstallApplication command received for com.example.contosovpn
+2026-11-18 10:14:12.000Z installd: Package install completed with status 0
+2026-11-18 10:14:17.000Z mdmclient: WARNING profile verification pending; awaiting device check-in
